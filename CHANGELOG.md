@@ -7,6 +7,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [10.1.0](https://github.com/zainadeel/tokomo/compare/v10.0.0...v10.1.0) (2026-12-01)
+
+
+### Added
+
+* **dimensions:** add space 225, size 350/450, and card width xl/2xl tokens ([8d1f55f](https://github.com/zainadeel/tokomo/commit/8d1f55f4dc0d166cb39695d5bb8088234a6de965))
+* **dimensions:** add space 225, size 350/450, and card width xl/2xl tokens ([a458100](https://github.com/zainadeel/tokomo/commit/a458100aed00a7eaf7930b3f53194b4f9c5f81da))
+
 ## [10.0.0](https://github.com/zainadeel/tokomo/compare/v9.1.0...v10.0.0) (2026-11-05)
 
 

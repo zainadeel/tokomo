@@ -15,6 +15,7 @@
   --dimension-space-150: calc(var(--dimension-space-base) * 3 / 2);
   --dimension-space-175: calc(var(--dimension-space-base) * 7 / 4);
   --dimension-space-200: calc(var(--dimension-space-base) * 2);
+  --dimension-space-225: calc(var(--dimension-space-base) * 9 / 4);
   --dimension-space-250: calc(var(--dimension-space-base) * 5 / 2);
   --dimension-space-300: calc(var(--dimension-space-base) * 3);
   --dimension-space-400: calc(var(--dimension-space-base) * 4);
@@ -34,6 +35,7 @@
   --dimension-space-n150: calc(var(--dimension-space-base) * -3 / 2);
   --dimension-space-n175: calc(var(--dimension-space-base) * -7 / 4);
   --dimension-space-n200: calc(var(--dimension-space-base) * -2);
+  --dimension-space-n225: calc(var(--dimension-space-base) * -9 / 4);
   --dimension-space-n250: calc(var(--dimension-space-base) * -5 / 2);
   --dimension-space-n300: calc(var(--dimension-space-base) * -3);
   --dimension-space-n400: calc(var(--dimension-space-base) * -4);
@@ -72,7 +74,9 @@
   --dimension-size-200: calc(var(--dimension-size-base) * 2);
   --dimension-size-250: calc(var(--dimension-size-base) * 5 / 2);
   --dimension-size-300: calc(var(--dimension-size-base) * 3);
+  --dimension-size-350: calc(var(--dimension-size-base) * 7 / 2);
   --dimension-size-400: calc(var(--dimension-size-base) * 4);
+  --dimension-size-450: calc(var(--dimension-size-base) * 9 / 2);
   --dimension-size-500: calc(var(--dimension-size-base) * 5);
   --dimension-size-600: calc(var(--dimension-size-base) * 6);
   --dimension-size-800: calc(var(--dimension-size-base) * 8);
@@ -94,6 +98,8 @@
   --dimension-card-width-sm: 400px;
   --dimension-card-width-md: 500px;
   --dimension-card-width-lg: 600px;
+  --dimension-card-width-xl: 700px;
+  --dimension-card-width-2xl: 800px;
 
   /* Modal widths */
   --dimension-modal-width-xs: 300px;

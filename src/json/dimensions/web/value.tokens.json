@@ -50,6 +50,16 @@
         ]
       }
     },
+    "225": {
+      "$type": "number",
+      "$value": 18,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:20333:6",
+        "com.figma.scopes": [
+          "GAP"
+        ]
+      }
+    },
     "250": {
       "$type": "number",
       "$value": 20,
@@ -246,6 +256,16 @@
       "$value": -16,
       "$extensions": {
         "com.figma.variableId": "VariableID:18656:190",
+        "com.figma.scopes": [
+          "GAP"
+        ]
+      }
+    },
+    "n225": {
+      "$type": "number",
+      "$value": -18,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:20333:7",
         "com.figma.scopes": [
           "GAP"
         ]
@@ -527,11 +547,31 @@
         ]
       }
     },
+    "350": {
+      "$type": "number",
+      "$value": 28,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:20342:8",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      }
+    },
     "400": {
       "$type": "number",
       "$value": 32,
       "$extensions": {
         "com.figma.variableId": "VariableID:18656:175",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      }
+    },
+    "450": {
+      "$type": "number",
+      "$value": 36,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:20342:9",
         "com.figma.scopes": [
           "WIDTH_HEIGHT"
         ]
@@ -717,6 +757,26 @@
       "$value": 600,
       "$extensions": {
         "com.figma.variableId": "VariableID:18533:30",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      }
+    },
+    "xl": {
+      "$type": "number",
+      "$value": 700,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:20339:6",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      }
+    },
+    "2xl": {
+      "$type": "number",
+      "$value": 800,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:20339:7",
         "com.figma.scopes": [
           "WIDTH_HEIGHT"
         ]

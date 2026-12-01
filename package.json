@@ -94,7 +94,7 @@
     "@playwright/test": "1.65.1",
     "apca-w3": "^0.1.9",
     "chokidar": "^6.0.0",
-    "serve": "14.2.6"
+    "serve": "14.2.8"
   },
   "overrides": {
     "serve": {

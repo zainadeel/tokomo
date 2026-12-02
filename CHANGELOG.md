@@ -7,6 +7,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [10.2.0](https://github.com/zainadeel/tokomo/compare/v10.1.0...v10.2.0) (2026-12-02)
+
+
+### Added
+
+* **colors:** add media overlay token and align interaction scopes ([25a6cba](https://github.com/zainadeel/tokomo/commit/25a6cba337c446c7bb29fc6f31ff05792706ff7f))
+* **colors:** add media overlay token and align interaction scopes ([bb940da](https://github.com/zainadeel/tokomo/commit/bb940da58b3862a302272dbb9ce22de2b63ff50f))
+
 ## [10.1.0](https://github.com/zainadeel/tokomo/compare/v10.0.0...v10.1.0) (2026-12-01)
 
 

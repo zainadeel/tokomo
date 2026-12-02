@@ -241,17 +241,20 @@
       "selectionRole": "direct",
       "useWhen": [
         "Rendering content inside the matching always-dark, inverted, media, navigation, or translucent context.",
-        "Showing a translucent map or media label while keeping the underlying content visible; compose its surface, matching foregrounds, and backdrop blur with the translucent-surface recipe."
+        "Showing a translucent map or media label while keeping the underlying content visible; compose its surface, matching foregrounds, and backdrop blur with the translucent-surface recipe.",
+        "Placing text, icons, or controls directly on top of a photo or video: lay --color-media-overlay over the media as a contrast scrim, then place media foregrounds on it."
       ],
       "avoidWhen": [
         "The element is on an ordinary primary, secondary, or semantic-intent surface.",
-        "The surface is a floating toolbar, control bar, or application control panel above arbitrary content \u2014 use the chrome family instead; translucent content annotations such as map labels use the translucent-surface recipe."
+        "The surface is a floating toolbar, control bar, or application control panel above arbitrary content \u2014 use the chrome family instead; translucent content annotations such as map labels use the translucent-surface recipe.",
+        "Filling the surface behind or around media, such as a gallery or theater view — use --color-media-background; --color-media-overlay sits on top of the media, never beneath it."
       ],
       "constraints": [
         "Keep foregrounds, borders, dividers, and interaction states within the same context family.",
         "A context name describes its rendering environment, not a light- or dark-theme override.",
         "Translucent containers over busy maps, imagery, or overlapping UI require backdrop blur from the effect.blur family; blur the backdrop, never the text or other foreground content.",
-        "For translucent surfaces, semantic bold backgrounds are an approximate backdrop boundary: avoid darker backdrops in light mode and lighter backdrops in dark mode. This is an at-rest reference, not a guarantee for arbitrary hues, imagery, or interaction states."
+        "For translucent surfaces, semantic bold backgrounds are an approximate backdrop boundary: avoid darker backdrops in light mode and lighter backdrops in dark mode. This is an at-rest reference, not a guarantee for arbitrary hues, imagery, or interaction states.",
+        "Prefer keeping text off media entirely; when UI must sit on media, cover at least the area beneath it with --color-media-overlay and use media-context foregrounds, borders, and interaction states on top."
       ],
       "recipes": [
         "token-recipe:foreground-hierarchy",
@@ -264,7 +267,8 @@
         "On opaque fixed-context backgrounds, primary borders clear 3:1; secondary and tertiary borders are decorative.",
         "Translucent foreground and border contrast depends on the rendered backdrop after filtering and compositing. Verify 4.5:1 for primary and secondary text and 3:1 for meaningful non-text strokes; tertiary and quaternary retain their inactive or decorative restrictions.",
         "Backdrop blur reduces visual detail but does not guarantee contrast; a uniform backdrop is unchanged by blur. If the actual backdrop cannot be verified, choose an opaque surface and its matching foregrounds.",
-        "Do not mix an ordinary foreground with a fixed-context background unless that pairing is explicitly verified."
+        "Do not mix an ordinary foreground with a fixed-context background unless that pairing is explicitly verified.",
+        "Over --color-media-overlay, only --color-media-foreground-primary is fully accessible: it clears 4.5:1 even in the worst case of pure white media beneath the overlay (about 5.7:1). Secondary and lower media foregrounds fall below 4.5:1 over bright media; use primary for text and meaningful icons. Supporting decorative strokes, such as a --color-media-border-secondary outline on a control whose label and icon use primary, are acceptable."
       ]
     },
     {

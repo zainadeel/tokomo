@@ -6141,6 +6141,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:18884:11",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -6167,6 +6168,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:18967:65",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -6193,6 +6195,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:19307:11",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -7693,6 +7696,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:18929:36",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -7719,6 +7723,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:18967:66",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -7745,6 +7750,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:19307:12",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -8121,6 +8127,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:18967:46",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -8147,6 +8154,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:18967:67",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -8182,6 +8190,32 @@
         "com.figma.aliasData": {
           "targetVariableId": "VariableID:627f02ca508722364c6dae8d65e2f442141cbeea/-1:-1",
           "targetVariableName": "grey/L18",
+          "targetVariableSetId": "VariableCollectionId:da1b6f78397a1a66a7c860288f9968cdae2b65c2/-1:-1",
+          "targetVariableSetName": "colors-reference"
+        }
+      }
+    },
+    "overlay": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.6000000238418579,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma.variableId": "VariableID:19422:6",
+        "com.figma.scopes": [
+          "FRAME_FILL",
+          "SHAPE_FILL"
+        ],
+        "com.figma.aliasData": {
+          "targetVariableId": "VariableID:3bc7a360b0fa9b858f88115e05e31816fc745650/-1:-1",
+          "targetVariableName": "black/60",
           "targetVariableSetId": "VariableCollectionId:da1b6f78397a1a66a7c860288f9968cdae2b65c2/-1:-1",
           "targetVariableSetName": "colors-reference"
         }
@@ -8496,6 +8530,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:19058:44",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -8522,6 +8557,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:19058:45",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -8952,6 +8988,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:19338:19",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -8978,6 +9015,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:19338:20",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -9246,6 +9284,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:18884:13",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -9273,7 +9312,8 @@
             "com.figma.variableId": "VariableID:19320:12",
             "com.figma.scopes": [
               "FRAME_FILL",
-              "SHAPE_FILL"
+              "SHAPE_FILL",
+              "STROKE"
             ],
             "com.figma.aliasData": {
               "targetVariableId": "VariableID:067b8e89cb42bb10af024fc7179b8f79343eed0c/-1:-1",
@@ -9513,6 +9553,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:18884:14",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -9540,7 +9581,8 @@
             "com.figma.variableId": "VariableID:19320:10",
             "com.figma.scopes": [
               "FRAME_FILL",
-              "SHAPE_FILL"
+              "SHAPE_FILL",
+              "STROKE"
             ],
             "com.figma.aliasData": {
               "targetVariableId": "VariableID:067b8e89cb42bb10af024fc7179b8f79343eed0c/-1:-1",
@@ -9674,6 +9716,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:18884:12",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -9700,6 +9743,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19320:11",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -13600,6 +13644,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19060:32",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -13626,6 +13671,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19307:9",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -13706,6 +13752,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19060:29",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -13732,6 +13779,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19307:8",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -13812,6 +13860,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19060:26",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -13838,6 +13887,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19307:7",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -13918,6 +13968,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:18884:16",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -13944,6 +13995,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19307:6",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -14190,6 +14242,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:18884:19",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -14216,6 +14269,7 @@
         "$extensions": {
           "com.figma.variableId": "VariableID:19307:13",
           "com.figma.scopes": [
+            "FRAME_FILL",
             "SHAPE_FILL",
             "STROKE"
           ],
@@ -14647,6 +14701,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:18884:15",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -14673,6 +14728,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19307:14",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -14753,6 +14809,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19321:15",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -14779,6 +14836,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19321:16",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -14859,6 +14917,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19324:19",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -14885,6 +14944,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19324:20",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -14965,6 +15025,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19325:8",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -14991,6 +15052,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19325:9",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -15071,6 +15133,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19325:12",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],
@@ -15097,6 +15160,7 @@
           "$extensions": {
             "com.figma.variableId": "VariableID:19325:13",
             "com.figma.scopes": [
+              "FRAME_FILL",
               "SHAPE_FILL",
               "STROKE"
             ],

@@ -673,6 +673,7 @@
   --color-media-interaction-focus: var(--color-reference-white-20);
   --color-media-interaction-hover: var(--color-reference-white-10);
   --color-media-interaction-pressed: var(--color-reference-white-15);
+  --color-media-overlay: var(--color-reference-black-60);
   --color-media-shimmer: var(--color-reference-white-20);
   --color-navigation-background: var(--color-reference-grey-l18);
   --color-navigation-border-primary: var(--color-reference-white-35);
@@ -1318,6 +1319,7 @@
   --color-media-interaction-focus: var(--color-reference-white-20);
   --color-media-interaction-hover: var(--color-reference-white-10);
   --color-media-interaction-pressed: var(--color-reference-white-15);
+  --color-media-overlay: var(--color-reference-black-60);
   --color-media-shimmer: var(--color-reference-white-10);
   --color-navigation-background: var(--color-reference-grey-l27-dark-faint);
   --color-navigation-border-primary: var(--color-reference-white-35);

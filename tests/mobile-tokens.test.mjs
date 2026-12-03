@@ -59,6 +59,8 @@ test('mobile values and text-style bindings use the latest Figma export', () => 
   const styles = jsonArtifact('typography/mobile/semantic.tokens.json');
   assert.equal(dimensions['size-icon'].xl.$value, 36);
   assert.equal(dimensions['size-icon']['2xl'].$value, 40);
+  assert.equal(dimensions['size-icon']['3xl'].$value, 56);
+  assert.equal(dimensions['size-icon']['4xl'].$value, 64);
   assert.equal(dimensions['size-icon'].md.$value, 24);
   assert.equal(dimensions['height-sheet'].half.$value, '50%');
   assert.equal(typography['font-size'].md.$value, 17);

@@ -21,6 +21,7 @@ import {
   buildActiveMatrix,
   evaluateCombination,
   EXCLUDED_ACTIVE_TOKENS,
+  KNOWN_CONTRAST_EXCEPTIONS,
   summarizeActiveMatrix,
   WCAG_AA_NORMAL,
   WCAG_LARGE_TEXT,
@@ -33,6 +34,9 @@ const resolve = makeResolver(modes);
 const resolveChain = makeChainResolver(modes);
 const combos = buildActiveCombinations();
 const rows = buildActiveMatrix(resolve, resolveChain);
+// Rows held to their threshold. Known exceptions are measured and reported but
+// excluded from the pass gates; the exception tests below keep that list exact.
+const gatedRows = rows.filter((row) => !row.knownException);
 
 // Every shipped selected-state overlay token. `active-brand` is included; focus,
 // hover, and pressed are not (hover/pressed are the documented follow-up).
@@ -299,9 +303,18 @@ test("safety score is measured against its confirmed 3:1 restriction", () => {
     assert.equal(row.thresholdConfirmed, true);
     assert.match(row.thresholdBasis, /large text/);
   }
-  // Every tier clears 3:1 both at rest and after the overlay. Dark `good` rests
-  // at 3.56:1 — below 4.5 but above its actual threshold, so not a defect.
-  for (const row of safety) {
+  // Every tier outside the light known exceptions clears 3:1 both at rest and
+  // after the overlay. Dark `good` rests at 3.56:1 — below 4.5 but above its
+  // actual threshold, so not a defect.
+  const exceptions = safety.filter((row) => row.knownException);
+  assert.deepEqual(
+    exceptions.map((row) => `${row.theme} ${row.baseToken}`).sort(),
+    [
+      "light --color-safety-score-background-fair",
+      "light --color-safety-score-background-good",
+    ]
+  );
+  for (const row of safety.filter((candidate) => !candidate.knownException)) {
     assert.ok(row.contrastBefore >= WCAG_LARGE_TEXT, `${row.baseToken} fails 3:1 at rest`);
     assert.ok(row.pass, `${row.baseToken} fails 3:1 after the overlay`);
   }
@@ -311,11 +324,33 @@ test("safety score is measured against its confirmed 3:1 restriction", () => {
   assert.ok(darkGood.contrastBefore < WCAG_AA_NORMAL);
 });
 
+test("known contrast exceptions are exact, failing, and scoped to safety score", () => {
+  for (const entry of KNOWN_CONTRAST_EXCEPTIONS) {
+    const row = rows.find(
+      (candidate) =>
+        candidate.theme === entry.theme &&
+        candidate.baseToken === entry.baseToken &&
+        candidate.foregroundToken === entry.foregroundToken
+    );
+    // An entry that names no measured row is a typo or a removed token.
+    assert.ok(row, `${entry.theme} ${entry.baseToken} is a known exception but is not measured`);
+    // An entry that now passes is stale and must be removed, so the exception
+    // list can never cover more than what actually ships below threshold.
+    assert.ok(!row.pass, `${entry.theme} ${entry.baseToken} is a known exception but passes`);
+    assert.equal(row.knownException, entry.reason);
+    assert.ok(entry.reason.length > 0, "a known exception must record its reason");
+    // Exceptions are a design decision for safety score only; widening the list
+    // to another family needs its own documented decision and test change.
+    assert.equal(row.family, "safety-score.interaction.active");
+  }
+  assert.equal(rows.filter((row) => row.knownException).length, KNOWN_CONTRAST_EXCEPTIONS.length);
+});
+
 test("nothing in scope fails at rest", () => {
   // Every audited surface clears its threshold with no overlay applied, so every
   // failure in the matrix is overlay-induced. If this breaks, a base or
   // foreground pairing regressed and no overlay change will fix it.
-  const restFailures = rows.filter((row) => row.contrastBefore < row.threshold);
+  const restFailures = gatedRows.filter((row) => row.contrastBefore < row.threshold);
   assert.deepEqual(
     restFailures.map((row) => `${row.theme} ${row.baseToken}`),
     [],
@@ -324,7 +359,7 @@ test("nothing in scope fails at rest", () => {
 });
 
 test("every failure is attributed to the overlay", () => {
-  const summary = summarizeActiveMatrix(rows);
+  const summary = summarizeActiveMatrix(gatedRows);
   assert.equal(summary.baseAlreadyFailed, 0);
   assert.equal(summary.introducedByActive, summary.failing);
 });
@@ -357,7 +392,7 @@ test("literal color-intent selected state is restricted to 3:1 and clears it", (
 
 test("every in-scope selected-state combination clears its threshold", () => {
   // The contract, end to end. If this breaks, something regressed.
-  const failures = rows.filter((row) => !row.pass);
+  const failures = gatedRows.filter((row) => !row.pass);
   assert.deepEqual(
     failures.map(
       (row) => `${row.theme} ${row.baseToken} ${row.contrastAfter.toFixed(2)} < ${row.threshold}`
@@ -397,7 +432,7 @@ test("every main interaction family clears its threshold", () => {
       !row.baseToken.startsWith("--color-color-intent-")
   );
   assert.equal(main.length, 104);
-  const failures = main.filter((row) => !row.pass);
+  const failures = main.filter((row) => !row.pass && !row.knownException);
   assert.deepEqual(
     failures.map((row) => `${row.theme} ${row.baseToken} ${row.contrastAfter.toFixed(2)}`),
     []

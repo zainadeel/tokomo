@@ -458,7 +458,7 @@ A flagged stroke is a prompt to check usage, not an automatic defect: the $3{:}1
 | Core semantic, default brand-selected, fixed contexts, chrome | $4.5{:}1$ | Normal text. |
 | Literal `color-intent` with a same-hue foreground | $3{:}1$ | Large text and non-text only while selected; see 13.3. |
 | `driver-status` | $3{:}1$ | Bold or large text; see 13.3. |
-| `safety-score` | $3{:}1$ | Rendered as a large numeral. |
+| `safety-score` | $3{:}1$ | Rendered as a large numeral. Light `good` and `fair` are known exceptions; see 13.5. |
 | `translucent`, translucent `chrome` steps | Conditional | No fixed backdrop; measured over an assumed `background.primary` only. |
 | Map markers | Out of scope | They sit over arbitrary map imagery. Several marker pairings also fail at rest. |
 
@@ -476,3 +476,18 @@ Every failure the selected-state audit has found traces to the foreground, not t
 1. **Overlay polarity.** A state overlay must push the surface away from the foreground's luminance: a light foreground needs a dark overlay and a dark foreground a light one. Polarity flips per fill and per theme, so check each fill in each theme rather than setting one overlay per family.
 2. **One foreground per fill.** A single foreground shared across fills of differing lightness cannot clear a text threshold on all of them. `driver-status` failed at rest for this reason until it was split into a foreground and interaction family per status; each map-marker variant still shares one foreground.
 3. **Sub-themes must not move both sides of a pair.** A context whose background is lighter than the core surface and whose tertiary foreground is dimmer than the core step fails twice over, which is how `navigation.foreground.tertiary` once missed $3{:}1$ in dark mode. Keep context steps at parity with the core tokens unless measured otherwise.
+
+### 13.5 Known Exceptions
+
+A known exception is a pairing that is in scope, is measured, and ships below its threshold by an explicit design decision. It differs from an exclusion: the row stays in the audit and still reports a failure, so the shortfall stays visible rather than being defined away.
+
+Exceptions are listed in `KNOWN_CONTRAST_EXCEPTIONS` in `scripts/lib/active-contrast.mjs`, one entry per pairing per theme, each with its reason. The reports mark these rows `FAIL — known exception` and list them in their own section. `tests/active-contrast.test.mjs` excludes them from the pass gates, and also fails if an entry names a pairing that is not measured, a pairing that now passes, or a family other than `safety-score`. So the list cannot quietly widen, and it cannot go stale once a palette change fixes a pairing.
+
+| Theme | Pairing | Rest | Reason |
+| --- | --- | --- | --- |
+| light | `safety-score.foreground.on-good` on `safety-score.background.good` | $2.72{:}1$ | White numeral on a blue L70 fill is the intended safety-score visual. |
+| light | `safety-score.foreground.on-fair` on `safety-score.background.fair` | $2.41{:}1$ | White numeral on an orange L75 fill is the intended safety-score visual. |
+
+Light `excellent` (white on blue L50, $5.86{:}1$) clears normal text and is not an exception. Dark mode deliberately keeps black numerals on every tier; that is not an inconsistency to fix. The matching `data-score-safety` chart fills use the same light references.
+
+Safety score must never be the only cue for its tier. Pair the color with the score value or a text label, which the large numeral already provides.

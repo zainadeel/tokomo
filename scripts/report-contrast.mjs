@@ -29,6 +29,7 @@ import {
 import {
   buildActiveMatrix,
   EXCLUDED_ACTIVE_TOKENS,
+  KNOWN_CONTRAST_EXCEPTIONS,
   summarizeActiveMatrix,
 } from "./lib/active-contrast.mjs";
 
@@ -359,6 +360,7 @@ function renderActiveMatrix(rows, summary) {
   const lines = [];
   const verdict = (row) => {
     if (row.pass) return "pass";
+    if (row.knownException) return "FAIL — known exception";
     if (row.activeIntroducedFailure) return "**FAIL — active introduced**";
     return "**FAIL — base already failed**";
   };
@@ -398,7 +400,8 @@ function renderActiveMatrix(rows, summary) {
   lines.push(
     "- **Result** — `pass`, `FAIL — active introduced` (the base pairing passed and the overlay " +
       "broke it), or `FAIL — base already failed` (the pairing was already below threshold before " +
-      "the overlay)."
+      "the overlay), or `FAIL — known exception` (below threshold by an accepted design decision; " +
+      "see Known contrast exceptions)."
   );
   lines.push("");
 
@@ -429,6 +432,7 @@ function renderActiveMatrix(rows, summary) {
   lines.push(`- Failing: **${summary.failing}**`);
   lines.push(`  - Introduced by the active overlay: **${summary.introducedByActive}**`);
   lines.push(`  - Already failing before the overlay: **${summary.baseAlreadyFailed}**`);
+  lines.push(`  - Of all failures, accepted as known exceptions: **${summary.knownExceptions}**`);
   lines.push(
     `- Rows whose applicable threshold is **not yet documented**: **${summary.unconfirmedThreshold}** ` +
       "(measured against normal text pending the Gate 2 decision)"
@@ -539,11 +543,44 @@ function renderActiveMatrix(rows, summary) {
           `\`${short(row.foregroundToken)}\` | ${fmt(row.contrastBefore)}:1 | ` +
           `${fmt(row.contrastAfter)}:1 | ${fmt(row.threshold)}:1` +
           `${row.thresholdConfirmed ? "" : " (unconfirmed)"} | ` +
-          `${row.activeIntroducedFailure ? "active introduced" : "base already failed"} |`
+          `${row.activeIntroducedFailure ? "active introduced" : "base already failed"}` +
+          `${row.knownException ? " (known exception)" : ""} |`
       );
     }
     lines.push("");
   }
+
+  // Accepted misses. Listed separately so they are visible as decisions, never
+  // folded silently into a pass.
+  lines.push("## Known contrast exceptions");
+  lines.push("");
+  if (!KNOWN_CONTRAST_EXCEPTIONS.length) {
+    lines.push("No pairing ships below its threshold by decision.");
+  } else {
+    lines.push(
+      "These pairings are measured and still fail. They ship below their threshold by an explicit " +
+        "design decision recorded in `KNOWN_CONTRAST_EXCEPTIONS` (`scripts/lib/active-contrast.mjs`) " +
+        "and docs/guidelines/color-generation.md §13.5. They are not regressions; a palette change " +
+        "that fixes one must also remove its entry."
+    );
+    lines.push("");
+    lines.push("| Theme | Base background | Foreground | Rest | After | Threshold | Reason |");
+    lines.push("| --- | --- | --- | --- | --- | --- | --- |");
+    for (const entry of KNOWN_CONTRAST_EXCEPTIONS) {
+      const row = rows.find(
+        (candidate) =>
+          candidate.theme === entry.theme &&
+          candidate.baseToken === entry.baseToken &&
+          candidate.foregroundToken === entry.foregroundToken
+      );
+      lines.push(
+        `| ${entry.theme} | \`${short(entry.baseToken)}\` | \`${short(entry.foregroundToken)}\` | ` +
+          `${row ? fmt(row.contrastBefore) + ":1" : "n/a"} | ${row ? fmt(row.contrastAfter) + ":1" : "n/a"} | ` +
+          `${row ? fmt(row.threshold) + ":1" : "n/a"} | ${entry.reason} |`
+      );
+    }
+  }
+  lines.push("");
 
   // The explicit Gate 2 agenda.
   lines.push("## Failures at rest, before any overlay");
@@ -807,7 +844,8 @@ function run(modes, css) {
   );
   lines.push(
     `- Of the failures, **${activeSummary.introducedByActive}** were introduced by the overlay and ` +
-      `**${activeSummary.baseAlreadyFailed}** were already failing at the base pairing.`
+      `**${activeSummary.baseAlreadyFailed}** were already failing at the base pairing; ` +
+      `**${activeSummary.knownExceptions}** are accepted known exceptions.`
   );
   lines.push("");
 
@@ -849,7 +887,8 @@ function run(modes, css) {
   if (skipped.length) lines.push(`- Skipped (translucent background): **${skipped.length}**`);
   lines.push(
     `- Selected-state (\`active\`) combinations failing their threshold: ` +
-      `**${activeSummary.failing}/${activeSummary.total}** (see \`${ACTIVE_REPORT_PATH}\`)`
+      `**${activeSummary.failing}/${activeSummary.total}**, ${activeSummary.knownExceptions} of them known exceptions ` +
+      `(see \`${ACTIVE_REPORT_PATH}\`)`
   );
   lines.push(`- Chromatic reference tokens outside sRGB: **${gamut.outsideSrgb.length}** (expected)`);
   lines.push(`- Chromatic reference tokens outside P3: **${gamut.outsideP3.length}**`);
@@ -897,7 +936,8 @@ console.log("APCA is diagnostic only — WCAG 2.x AA remains the shipped contrac
 console.log(
   `Selected-state (active) combinations: ${activeSummary.failing}/${activeSummary.total} failing ` +
     `(${activeSummary.introducedByActive} introduced by the overlay, ` +
-    `${activeSummary.baseAlreadyFailed} already failing at base)`
+    `${activeSummary.baseAlreadyFailed} already failing at base, ` +
+    `${activeSummary.knownExceptions} known exceptions)`
 );
 console.log(
   `Selected-state rows awaiting a documented threshold: ${activeSummary.unconfirmedThreshold}; ` +

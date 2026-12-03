@@ -7,6 +7,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [10.3.0](https://github.com/zainadeel/tokomo/compare/v10.2.0...v10.3.0) (2026-12-03)
+
+
+### Added
+
+* **colors:** retune light safety score and record its contrast exception ([a47f31c](https://github.com/zainadeel/tokomo/commit/a47f31cc78ae61363e4ce4015d9666651e5ad7cf))
+* **dimensions:** add mobile size-icon 3xl and 4xl tokens ([9858c47](https://github.com/zainadeel/tokomo/commit/9858c479bb413763fd1bf63223c827fd1a4f40cc))
+* retune light safety score and add mobile icon sizes ([1dab9e3](https://github.com/zainadeel/tokomo/commit/1dab9e3467ae4db7695d94ffcd450a72513d6cc6))
+
 ## [10.2.0](https://github.com/zainadeel/tokomo/compare/v10.1.0...v10.2.0) (2026-12-02)
 
 

@@ -689,6 +689,26 @@
           "WIDTH_HEIGHT"
         ]
       }
+    },
+    "3xl": {
+      "$type": "number",
+      "$value": 56,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:20458:6",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      }
+    },
+    "4xl": {
+      "$type": "number",
+      "$value": 64,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:20458:7",
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      }
     }
   },
   "width-stroke": {

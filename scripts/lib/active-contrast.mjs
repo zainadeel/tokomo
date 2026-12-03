@@ -45,6 +45,50 @@ export const EXCLUDED_ACTIVE_TOKENS = [
   "--color-map-marker-intent-interaction-active",
 ];
 
+// Known contrast exceptions: pairings that are IN scope, ARE measured, and ship
+// below their threshold by an explicit design decision. Unlike an exclusion, the
+// row stays in the matrix and still reports `pass: false`; it is only
+// marked `knownException` so the gates can tell an accepted miss from a
+// regression.
+//
+// Each entry names one pairing in one theme. The tests require every entry to
+// match a real row that actually fails, so an entry cannot go stale once a
+// palette change fixes it, and no unlisted pairing can fail.
+//
+// Safety score (light): the 2026-12 retune moved every tier to a white numeral
+// on a saturated fill. `excellent` still clears 4.5:1; `good` (white on blue L70)
+// and `fair` (white on orange L75) fall below even the family's 3:1 large-numeral
+// restriction. Accepted by the token owner as a known exception. Dark mode keeps
+// black numerals and is not an exception. See color-generation.md §13.5.
+const SAFETY_SCORE_LIGHT_EXCEPTION =
+  "Safety score light retune: white numeral on a saturated tier fill is the intended " +
+  "visual; contrast below 3:1 is accepted by design (color-generation.md §13.5).";
+
+export const KNOWN_CONTRAST_EXCEPTIONS = [
+  {
+    theme: "light",
+    baseToken: "--color-safety-score-background-good",
+    foregroundToken: "--color-safety-score-foreground-on-good",
+    reason: SAFETY_SCORE_LIGHT_EXCEPTION,
+  },
+  {
+    theme: "light",
+    baseToken: "--color-safety-score-background-fair",
+    foregroundToken: "--color-safety-score-foreground-on-fair",
+    reason: SAFETY_SCORE_LIGHT_EXCEPTION,
+  },
+];
+
+export function knownExceptionFor(theme, baseToken, foregroundToken) {
+  const match = KNOWN_CONTRAST_EXCEPTIONS.find(
+    (entry) =>
+      entry.theme === theme &&
+      entry.baseToken === baseToken &&
+      entry.foregroundToken === foregroundToken
+  );
+  return match ? match.reason : null;
+}
+
 // Semantic intents present in the strong/bold/medium/faint families.
 export const INTENTS = [
   "ai",
@@ -197,7 +241,8 @@ export function buildActiveCombinations() {
   // Safety score is restricted to large-text / non-text use, so 3:1 is its
   // applicable threshold rather than 4.5:1. Confirmed in the issue #130 Gate 2
   // review; see color-generation.md §13. This is why dark `good` is not a defect: it
-  // rests at 3.56:1, which clears 3:1 but not 4.5:1.
+  // rests at 3.56:1, which clears 3:1 but not 4.5:1. Light `good` and `fair` miss
+  // even 3:1 and are listed in KNOWN_CONTRAST_EXCEPTIONS.
   for (const tier of SAFETY_TIERS) {
     combos.push({
       group: "Safety score",
@@ -353,6 +398,11 @@ export function evaluateCombination(resolve, resolveChain, mode, combo) {
     // overlay fix, a row that was already failing needs a base/foreground fix.
     activeIntroducedFailure: passBefore && !passAfter,
     baseAlreadyFailed: !passBefore,
+    // Accepted-by-design miss (see KNOWN_CONTRAST_EXCEPTIONS). Never set on a
+    // passing row, so a fixed pairing surfaces as a stale exception in tests.
+    knownException: passAfter
+      ? null
+      : knownExceptionFor(mode, combo.baseToken, combo.foregroundToken),
   };
 }
 
@@ -374,6 +424,7 @@ export function summarizeActiveMatrix(rows) {
     failing: failures.length,
     introducedByActive: failures.filter((row) => row.activeIntroducedFailure).length,
     baseAlreadyFailed: failures.filter((row) => row.baseAlreadyFailed).length,
+    knownExceptions: failures.filter((row) => row.knownException).length,
     unconfirmedThreshold: rows.filter((row) => !row.thresholdConfirmed).length,
     conditional: rows.filter((row) => row.conditional).length,
   };

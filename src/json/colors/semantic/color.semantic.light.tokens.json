@@ -14017,12 +14017,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1725490242242813,
-            0.6352941393852234,
-            1
+            0,
+            0.38823530077934265,
+            0.7686274647712708
           ],
           "alpha": 1,
-          "hex": "#2CA2FF"
+          "hex": "#0063C4"
         },
         "$extensions": {
           "com.figma.variableId": "VariableID:18328:20",
@@ -14031,8 +14031,8 @@
             "SHAPE_FILL"
           ],
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:8e56b377231014187ca5c44b3dec5e910cb194b8/-1:-1",
-            "targetVariableName": "light/blue-250/L70-C18-medium",
+            "targetVariableId": "VariableID:75befb04c9105c408660d53039285d8c47167550/-1:-1",
+            "targetVariableName": "light/blue-250/L50-C18-bold",
             "targetVariableSetId": "VariableCollectionId:da1b6f78397a1a66a7c860288f9968cdae2b65c2/-1:-1",
             "targetVariableSetName": "colors-reference"
           }
@@ -14043,12 +14043,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.8196078538894653,
-            0.9058823585510254,
+            0.1725490242242813,
+            0.6352941393852234,
             1
           ],
           "alpha": 1,
-          "hex": "#D1E7FF"
+          "hex": "#2CA2FF"
         },
         "$extensions": {
           "com.figma.variableId": "VariableID:18328:21",
@@ -14057,8 +14057,8 @@
             "SHAPE_FILL"
           ],
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:5488020a76ff382fd48fd6f1e61e50c79f3ba4c4/-1:-1",
-            "targetVariableName": "light/blue-250/L92-C04-faint",
+            "targetVariableId": "VariableID:8e56b377231014187ca5c44b3dec5e910cb194b8/-1:-1",
+            "targetVariableName": "light/blue-250/L70-C18-medium",
             "targetVariableSetId": "VariableCollectionId:da1b6f78397a1a66a7c860288f9968cdae2b65c2/-1:-1",
             "targetVariableSetName": "colors-reference"
           }
@@ -14097,12 +14097,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0,
-            0,
-            0
+            1,
+            1,
+            1
           ],
           "alpha": 1,
-          "hex": "#000000"
+          "hex": "#FFFFFF"
         },
         "$extensions": {
           "com.figma.variableId": "VariableID:18328:25",
@@ -14112,8 +14112,8 @@
             "STROKE"
           ],
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:02d56bdd5802ee8e3a93024a469302d01027ecbf/-1:-1",
-            "targetVariableName": "black/100",
+            "targetVariableId": "VariableID:1154950f2135948258fe1d25a636e745ddbe18a8/-1:-1",
+            "targetVariableName": "white/100",
             "targetVariableSetId": "VariableCollectionId:da1b6f78397a1a66a7c860288f9968cdae2b65c2/-1:-1",
             "targetVariableSetName": "colors-reference"
           }
@@ -14124,12 +14124,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0,
-            0,
-            0
+            1,
+            1,
+            1
           ],
           "alpha": 1,
-          "hex": "#000000"
+          "hex": "#FFFFFF"
         },
         "$extensions": {
           "com.figma.variableId": "VariableID:18328:24",
@@ -14139,8 +14139,8 @@
             "STROKE"
           ],
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:02d56bdd5802ee8e3a93024a469302d01027ecbf/-1:-1",
-            "targetVariableName": "black/100",
+            "targetVariableId": "VariableID:1154950f2135948258fe1d25a636e745ddbe18a8/-1:-1",
+            "targetVariableName": "white/100",
             "targetVariableSetId": "VariableCollectionId:da1b6f78397a1a66a7c860288f9968cdae2b65c2/-1:-1",
             "targetVariableSetName": "colors-reference"
           }
@@ -14151,12 +14151,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0,
-            0,
-            0
+            1,
+            1,
+            1
           ],
           "alpha": 1,
-          "hex": "#000000"
+          "hex": "#FFFFFF"
         },
         "$extensions": {
           "com.figma.variableId": "VariableID:18328:23",
@@ -14166,8 +14166,8 @@
             "STROKE"
           ],
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:02d56bdd5802ee8e3a93024a469302d01027ecbf/-1:-1",
-            "targetVariableName": "black/100",
+            "targetVariableId": "VariableID:1154950f2135948258fe1d25a636e745ddbe18a8/-1:-1",
+            "targetVariableName": "white/100",
             "targetVariableSetId": "VariableCollectionId:da1b6f78397a1a66a7c860288f9968cdae2b65c2/-1:-1",
             "targetVariableSetName": "colors-reference"
           }

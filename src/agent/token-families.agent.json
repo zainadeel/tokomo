@@ -439,7 +439,8 @@
       ],
       "recipes": ["token-recipe:interaction-layers"],
       "accessibility": [
-        "Domain states need a non-color cue when the distinction affects decisions or tasks."
+        "Domain states need a non-color cue when the distinction affects decisions or tasks.",
+        "Light-mode safety-score good and fair ship below 3:1 (white numeral on the tier fill) as a documented known exception; always show the score value or a text label with the color, and do not substitute another foreground token."
       ]
     },
     {

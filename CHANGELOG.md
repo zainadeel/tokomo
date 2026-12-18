@@ -7,6 +7,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [10.3.1](https://github.com/zainadeel/tokomo/compare/v10.3.0...v10.3.1) (2026-12-18)
+
+
+### Documentation
+
+* **agent:** document root opacity as the disabled-control treatment ([701daab](https://github.com/zainadeel/tokomo/commit/701daab91535164854097942ac61c3db31854038))
+* **agent:** document root opacity as the disabled-control treatment ([5a67fb2](https://github.com/zainadeel/tokomo/commit/5a67fb2e7f7186f1b75f5c54d93e8524543297d7))
+
 ## [10.3.0](https://github.com/zainadeel/tokomo/compare/v10.2.0...v10.3.0) (2026-12-03)
 
 

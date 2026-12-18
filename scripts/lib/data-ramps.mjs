@@ -39,7 +39,10 @@ const FIXED_GENERATION = Object.freeze({
   lightness: 'equal-steps',
   endpointChroma: 'own',
   gamut: 'display-p3',
-  output: 'srgb-hex',
+  lightnessRounding: 'whole-percent',
+  chromaRounding: 'floor-hundredth',
+  output: 'oklch',
+  fallback: 'srgb-hex',
 });
 
 const TONES = Object.freeze(['strong', 'bold', 'medium', 'faint']);
@@ -59,7 +62,7 @@ function literalOf(node) {
   if (value.kind !== 'literal') fail(`${node.cssName} must be a literal reference color.`);
   const hex = value.raw && typeof value.raw.hex === 'string' ? value.raw.hex.toUpperCase() : null;
   if (!hex || !/^#[0-9A-F]{6}$/.test(hex)) fail(`${node.cssName} has no six-digit hex.`);
-  return { ...parseCssOklch(value.cssValue, node.cssName), hex };
+  return { ...parseCssOklch(value.cssValue, node.cssName), css: value.cssValue, hex };
 }
 
 /** Reference tones per theme and hue name: tones[theme][hue] = { h, strong, bold, medium, faint }. */
@@ -87,7 +90,7 @@ function collectReferenceTones(graph) {
     if (hue !== 'grey' && entry.h !== literal.h) {
       fail(`${node.cssName} hue ${literal.h} differs from its family hue ${entry.h}.`);
     }
-    entry[tone] = { l: literal.l, c: literal.c, hex: literal.hex, cssName: node.cssName };
+    entry[tone] = { l: literal.l, c: literal.c, css: literal.css, hex: literal.hex, cssName: node.cssName };
   }
   return tones;
 }
@@ -250,12 +253,13 @@ export function buildRampData(graph, spec) {
     for (const hue of [...usedHues].sort()) {
       const entry = { h: tones[theme][hue] ? tones[theme][hue].h : null };
       for (const tone of TONES) {
-        const { l, c, hex } = toneFor(theme, hue, tone, `hue ${hue}`);
-        entry[tone] = { l, c, hex };
+        const { l, c, css, hex } = toneFor(theme, hue, tone, `hue ${hue}`);
+        entry[tone] = { l, c, css, hex };
       }
       runtimeTones[theme][hue] = entry;
     }
-    neutral[theme] = { hex: toneFor(theme, midpoint.hue, midpoint.tone, 'diverging midpoint').hex };
+    const mid = toneFor(theme, midpoint.hue, midpoint.tone, 'diverging midpoint');
+    neutral[theme] = { css: mid.css, hex: mid.hex };
   }
 
   const pick = rule => ({ from: rule.from, to: rule.to, innerChroma: rule.innerChroma });
@@ -342,24 +346,51 @@ export declare const MAX_SEQUENTIAL_STEPS: ${seq.maxSteps};
 export declare const MAX_DIVERGING_STEPS: ${div.maxSteps};
 
 /**
- * Ordered colours for a one-directional chart scale, as uppercase sRGB hex.
- *
- * Index 0 is the most emphatic step (token index 1); the last is the least.
- * 1–${Object.keys(seq.tokenSteps).length} steps return the data-sequence-{hue}-{steps}-* token values exactly.
- * ${Object.keys(seq.tokenSteps).length + 1}–${seq.maxSteps} steps are generated in OKLCH: equal lightness steps from the hue's
- * ${seq.generated.from} tone to its ${seq.generated.to} tone, inner stops at its ${seq.generated.innerChroma} chroma, fitted to Display P3.
- * Throws a RangeError above ${seq.maxSteps} steps: use a continuous scale instead.
+ * Colour format of ramp output. \`oklch\` (the default) returns CSS strings such as
+ * \`oklch(50% 0.18 250)\`, supported from Chrome 111, Safari 15.4, and Firefox 113,
+ * the same baseline as the token CSS. \`hex\` returns uppercase sRGB hex, the
+ * fallback for older browsers or code that parses colours itself.
  */
-export declare function sequentialRamp(hue: SequentialHue, steps: number, theme: DataRampTheme): string[];
+export type DataRampFormat = 'oklch' | 'hex';
+
+export interface DataRampOptions {
+  /** Defaults to \`oklch\`. */
+  format?: DataRampFormat;
+}
 
 /**
- * Colours for a scale with a meaningful midpoint, as uppercase sRGB hex.
+ * Ordered colours for a one-directional chart scale, as CSS oklch() strings
+ * (or uppercase sRGB hex with \`{ format: 'hex' }\`).
+ *
+ * Index 0 is the most emphatic step (token index 1); the last is the least.
+ * 1–${Object.keys(seq.tokenSteps).length} steps return the data-sequence-{hue}-{steps}-* token values exactly
+ * (their oklch() values, or their Figma hex with \`{ format: 'hex' }\`).
+ * ${Object.keys(seq.tokenSteps).length + 1}–${seq.maxSteps} steps are generated in OKLCH: equal lightness steps from the hue's
+ * ${seq.generated.from} tone to its ${seq.generated.to} tone, inner stops at its ${seq.generated.innerChroma} chroma, fitted to Display P3
+ * and rounded like token names (whole-percent L, chroma floored to 0.01). Hex is that colour clipped to sRGB.
+ * Throws a RangeError above ${seq.maxSteps} steps: use a continuous scale instead.
+ */
+export declare function sequentialRamp(
+  hue: SequentialHue,
+  steps: number,
+  theme: DataRampTheme,
+  options?: DataRampOptions,
+): string[];
+
+/**
+ * Colours for a scale with a meaningful midpoint, as CSS oklch() strings
+ * (or uppercase sRGB hex with \`{ format: 'hex' }\`).
  *
  * Steps must be odd (3–${div.maxSteps}); the middle entry is the neutral midpoint.
  * ${Object.keys(div.tokenSteps).join(', ')} steps return the data-diverging-{palette}-{steps}-* token values
  * exactly; larger counts generate each arm with the sequential rule.
  */
-export declare function divergingRamp(palette: DivergingPalette, steps: number, theme: DataRampTheme): string[];
+export declare function divergingRamp(
+  palette: DivergingPalette,
+  steps: number,
+  theme: DataRampTheme,
+  options?: DataRampOptions,
+): string[];
 `;
 
   return new Map([

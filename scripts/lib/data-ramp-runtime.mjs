@@ -7,7 +7,7 @@
 // RUNTIME_HELPERS in ./data-ramps.mjs.
 //
 // Write it as ES2017: no `??`, `?.`, or other syntax that older webpack/babel
-// pipelines (the d3 v1-era consumers this exists for) cannot parse.
+// pipelines cannot parse.
 //
 // The rules it applies are specified in the `ramps` block of token-family:color.data
 // in src/agent/token-families.agent.json and in docs/guidelines/color-generation.md §14.
@@ -43,42 +43,72 @@ export function createDataRamps(data) {
     return tones;
   }
 
-  function hexesOf(tones, names) {
-    return names.map(function (name) { return tones[name].hex; });
+  // `oklch` (the default) returns CSS oklch() strings; `hex` returns the sRGB
+  // fallback for browsers without oklch() or for code that parses colours.
+  function formatOf(options) {
+    if (options === undefined || options === null) return 'oklch';
+    if (typeof options !== 'object') fail('options must be an object such as { format: \'hex\' }.');
+    const format = options.format === undefined ? 'oklch' : options.format;
+    if (format !== 'oklch' && format !== 'hex') {
+      fail('format must be \'oklch\' or \'hex\'; received ' + String(format) + '.');
+    }
+    return format;
+  }
+
+  // A stop is { css, hex }: `css` is the oklch() string, `hex` the same colour
+  // clipped to sRGB.
+  function pick(stop, format) {
+    return format === 'hex' ? stop.hex : stop.css;
+  }
+
+  function namedStops(tones, names) {
+    return names.map(function (name) { return tones[name]; });
+  }
+
+  function formatNumber(value) {
+    return String(Number(value.toFixed(4)));
   }
 
   // Equal OKLCH lightness steps between the `from` and `to` tones, ordered from
-  // `from` (index 0). Endpoints are the tones' own values; inner stops take the
-  // `innerChroma` tone's chroma at the family hue, fitted to Display P3, then
-  // written as sRGB hex.
+  // `from` (index 0). Endpoints are the tones' own values. Inner stops take the
+  // `innerChroma` tone's chroma at the family hue. Each inner stop is rounded the
+  // way token names are (whole-percent L, chroma to 0.01): L is rounded first,
+  // the chroma is fitted to Display P3 at that L, then floored to 0.01 so the
+  // rounded stop stays in gamut. The hex fallback is that same rounded colour
+  // clipped to sRGB.
   function generate(tones, steps, rule) {
     const from = tones[rule.from];
     const to = tones[rule.to];
     const chroma = tones[rule.innerChroma].c;
-    const out = [from.hex];
+    const out = [from];
     for (let index = 1; index < steps - 1; index += 1) {
-      const l = from.l + ((to.l - from.l) * index) / (steps - 1);
-      const fitted = fitOklchToP3Gamut(l, chroma, tones.h);
-      out.push(oklchToHex(fitted.l, fitted.c, fitted.h));
+      const percent = Math.round((from.l + ((to.l - from.l) * index) / (steps - 1)) * 100);
+      const fitted = fitOklchToP3Gamut(percent / 100, chroma, tones.h);
+      const c = Math.floor(fitted.c * 100 + 1e-9) / 100;
+      out.push({
+        css: 'oklch(' + percent + '% ' + formatNumber(c) + ' ' + formatNumber(tones.h) + ')',
+        hex: oklchToHex(percent / 100, c, tones.h),
+      });
     }
-    out.push(to.hex);
+    out.push(to);
     return out;
   }
 
-  function sequentialRamp(hue, steps, theme) {
+  function sequentialRamp(hue, steps, theme, options) {
     const spec = data.sequential;
     if (spec.hues.indexOf(hue) < 0) {
       fail('unknown sequential hue ' + String(hue) + '; expected one of ' + spec.hues.join(', ') + '.');
     }
     assertTheme(theme);
     assertSteps(steps, spec.maxSteps);
+    const format = formatOf(options);
     const tones = tonesOf(hue, theme);
     const named = spec.tokenSteps[String(steps)];
-    if (named) return hexesOf(tones, named);
-    return generate(tones, steps, spec.generated);
+    const stops = named ? namedStops(tones, named) : generate(tones, steps, spec.generated);
+    return stops.map(function (stop) { return pick(stop, format); });
   }
 
-  function divergingRamp(palette, steps, theme) {
+  function divergingRamp(palette, steps, theme, options) {
     const spec = data.diverging;
     const hues = spec.palettes[palette];
     if (!hues) {
@@ -92,15 +122,17 @@ export function createDataRamps(data) {
     if (steps % 2 === 0 || steps < 3) {
       fail('diverging ramps need an odd number of steps (3 or more) so one step is the midpoint.');
     }
+    const format = formatOf(options);
     const armSteps = (steps - 1) / 2;
     const named = spec.tokenSteps[String(steps)];
     const arms = hues.map(function (hue) {
       const tones = tonesOf(hue, theme);
-      return named ? hexesOf(tones, named) : generate(tones, armSteps, spec.generated);
+      return named ? namedStops(tones, named) : generate(tones, armSteps, spec.generated);
     });
     // Each arm runs from its extreme toward the midpoint; the second arm is
     // mirrored so the ramp reads extreme → midpoint → opposite extreme.
-    return arms[0].concat([data.neutral[theme].hex], arms[1].slice().reverse());
+    const stops = arms[0].concat([data.neutral[theme]], arms[1].slice().reverse());
+    return stops.map(function (stop) { return pick(stop, format); });
   }
 
   return { sequentialRamp: sequentialRamp, divergingRamp: divergingRamp };

@@ -520,16 +520,16 @@ The build fails if any shipped `data-sequence-*` or `data-diverging-*` token ali
 
 ### 14.2 Generated Steps
 
-For counts above the token-defined ones, `sequentialRamp(hue, steps, theme)` builds the ramp in OKLCH:
+For counts above the token-defined ones, `sequentialRamp(hue, steps, theme, { format })` builds the ramp in OKLCH:
 
 1. **Hue** is pinned to the hue family's angle (`blue-250` → 250).
-2. **Endpoints** are the family's strong tone (position 0) and faint tone (last position), returned as their token hex. In light theme strong is the darkest end; dark theme flips this, so strong is the lightest.
+2. **Endpoints** are the family's strong tone (position 0) and faint tone (last position), returned as their token values. In light theme strong is the darkest end; dark theme flips this, so strong is the lightest.
 3. **Lightness** is divided into equal steps between the endpoints: $L_i = L_{strong} + (L_{faint} - L_{strong})\,\frac{i}{n-1}$.
 4. **Chroma** of every inner stop is the family's bold chroma (blue: 0.18 light, 0.20 dark). Endpoints keep their own chroma.
-5. **Gamut**: each inner stop is fitted to Display P3 with `fitOklchToP3Gamut`, which reduces chroma only.
-6. **Output** is uppercase sRGB hex through `oklchToHex`, the same conversion that produces the reference tokens' Figma-mirror hex. Hex is required because d3-interpolate and d3-scale 1.x cannot parse `oklch()`.
+5. **Rounding and gamut**: each inner stop is rounded the way token names are. Lightness is rounded to a whole percent first. The bold chroma is then fitted to Display P3 at that lightness with `fitOklchToP3Gamut`, which reduces chroma only. Finally the chroma is floored to 0.01, so the rounded stop stays inside P3.
+6. **Output** is a CSS `oklch()` string by default, written like the reference tokens' CSS (`oklch(62% 0.18 250)`). It works anywhere the token CSS does: Chrome 111, Safari 15.4, Firefox 113 and later. `{ format: 'hex' }` returns the fallback instead, as uppercase sRGB hex. That is the same rounded colour through `oklchToHex`, the conversion that produces the reference tokens' Figma-mirror hex. Use hex only for older browsers or for code that parses colours itself.
 
-`divergingRamp(palette, steps, theme)` builds each generated arm with the same rule, with $(steps-1)/2$ steps per arm, around the grey faint midpoint.
+`divergingRamp(palette, steps, theme, { format })` builds each generated arm with the same rule, with $(steps-1)/2$ steps per arm, around the grey faint midpoint.
 
 The functions are deterministic and dependency-free, and they return fresh arrays. They run in any bundler that parses ES2017.
 
@@ -546,5 +546,7 @@ Requests above the cap throw a `RangeError`. Use a continuous scale instead: int
 
 The ramp returns static values for one theme; unlike the CSS tokens it does not follow `data-theme`. Consumers pass the active theme and recompute on change.
 
-Generated inner stops can sit outside sRGB at bold chroma. P3 fitting keeps them inside the gamut the CSS tokens target, and the hex then clips per channel as Section 4.2 describes. A generated step is therefore the sRGB rendering of its OKLCH spec, as the reference tokens' hex is, rather than a hue-preserving sRGB gamut map.
+For token-defined counts, both formats return exactly what the tokens ship. The `oklch` format returns the reference tone's CSS value, and `hex` returns the token's Figma hex.
+
+Generated inner stops can sit outside sRGB at bold chroma. The `oklch` default keeps them as specified, inside P3, and lets the browser render them on wide-gamut displays as it does the CSS tokens. The `hex` fallback clips per channel as Section 4.2 describes. A hex step is therefore the sRGB rendering of its OKLCH spec, as the reference tokens' hex is, rather than a hue-preserving sRGB gamut map.
 

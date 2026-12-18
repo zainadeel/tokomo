@@ -33,7 +33,7 @@ TokoMo is an npm package (`@ds-mo/tokens`) that ships **design tokens** as:
 - A native mobile JSON bundle (`dist/mobile/manifest.json` and nine `dist/mobile/tokens/` files), exported through `@ds-mo/tokens/mobile` and `@ds-mo/tokens/mobile/*`
 - Framework-neutral selection and composition guidance (`dist/agent.json`, exported only as `@ds-mo/tokens/agent`)
 - TypeScript constants for all token names (`dist/index.mjs` / `.cjs` / `.d.ts`)
-- Chart ramp functions (`dist/ramps.mjs` / `.cjs` / `.d.ts`, exported as `@ds-mo/tokens/ramps`): `sequentialRamp` and `divergingRamp` return sRGB hex for data scales with more steps than the data tokens define
+- Chart ramp functions (`dist/ramps.mjs` / `.cjs` / `.d.ts`, exported as `@ds-mo/tokens/ramps`): `sequentialRamp` and `divergingRamp` return CSS `oklch()` strings (or sRGB hex with `{ format: 'hex' }`) for data scales with more steps than the data tokens define
 - Reset and global base CSS (generic utility classes are not shipped)
 
 It's the **foundation** of the ds-mo design-system trilogy: `@ds-mo/tokens` → `@ds-mo/icons` → `@ds-mo/ui` (CompoMo). TokoMo is Figma-first — raw token JSON is exported from Figma variables and dropped into `src/`, then build scripts generate the distributable artifacts.

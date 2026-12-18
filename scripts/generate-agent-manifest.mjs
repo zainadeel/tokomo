@@ -364,7 +364,10 @@ export interface DataRampGeneration {
   endpointChroma: 'own';
   innerChroma: DataRampTone;
   gamut: 'display-p3';
-  output: 'srgb-hex';
+  lightnessRounding: 'whole-percent';
+  chromaRounding: 'floor-hundredth';
+  output: 'oklch';
+  fallback: 'srgb-hex';
 }
 
 export interface DataRampKindSpec {

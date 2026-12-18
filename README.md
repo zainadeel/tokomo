@@ -84,13 +84,15 @@ import colors from '@ds-mo/tokens/json/colors';
 ### Chart ramps
 
 Ordered chart scales with more than the token-defined steps take their colors from
-`@ds-mo/tokens/ramps`. It returns uppercase sRGB hex, so it works with any chart
-library, including d3 v1 scales that cannot parse `oklch()`.
+`@ds-mo/tokens/ramps`. It returns CSS `oklch()` strings by default, the same baseline
+as the token CSS (Chrome 111, Safari 15.4, Firefox 113). Pass `{ format: 'hex' }`
+for an uppercase sRGB hex fallback, for older browsers or code that parses colors.
 
 ```ts
 import { sequentialRamp, divergingRamp } from '@ds-mo/tokens/ramps';
 
-sequentialRamp('blue', 6, 'light'); // 6 colors, most emphatic first
+sequentialRamp('blue', 6, 'light'); // ['oklch(32% 0.09 250)', …], most emphatic first
+sequentialRamp('blue', 6, 'light', { format: 'hex' }); // ['#01345E', …]
 divergingRamp('blue-orange', 11, 'dark'); // odd counts; the middle entry is the neutral midpoint
 ```
 

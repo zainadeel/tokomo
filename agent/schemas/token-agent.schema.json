@@ -132,7 +132,7 @@
     "rampGeneration": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["minSteps", "maxSteps", "space", "hue", "from", "to", "lightness", "endpointChroma", "innerChroma", "gamut", "output"],
+      "required": ["minSteps", "maxSteps", "space", "hue", "from", "to", "lightness", "endpointChroma", "innerChroma", "gamut", "lightnessRounding", "chromaRounding", "output", "fallback"],
       "properties": {
         "minSteps": { "type": "integer", "minimum": 1 },
         "maxSteps": { "type": "integer", "minimum": 1 },
@@ -144,7 +144,10 @@
         "endpointChroma": { "const": "own" },
         "innerChroma": { "$ref": "#/$defs/rampTone" },
         "gamut": { "const": "display-p3" },
-        "output": { "const": "srgb-hex" }
+        "lightnessRounding": { "const": "whole-percent" },
+        "chromaRounding": { "const": "floor-hundredth" },
+        "output": { "const": "oklch" },
+        "fallback": { "const": "srgb-hex" }
       }
     },
     "dataRamps": {

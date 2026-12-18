@@ -359,7 +359,10 @@
         "The absence of AI, guide, and walkthrough data intents is intentional.",
         "Use data-category for unordered categories. Assign it in numeric order from 1 (four series use 1 through 4), especially where segments touch, as in pies, donuts, and stacked bars.",
         "Use data-sequence-{hue}-{steps}-{index} for ordered values in one direction. Choose the ramp whose step count equals the number of buckets; index 1 is the most emphatic step and the last index the least.",
-        "Use data-diverging-{hues}-{steps}-{index} only when the values have a meaningful midpoint, such as a target, baseline, or zero. The middle index is the neutral midpoint and the two ends are the extremes in opposite directions.",
+        "Ordered data with more than 4 buckets takes its colors from sequentialRamp(hue, steps, theme) in @ds-mo/tokens/ramps, which generates up to 10 steps by the rule in this family's ramps block and returns the token values for 1 to 4 steps. Never re-bin ordered data to fit the tokens, and never pick reference colors, tints, or interpolated colors by hand.",
+        "Above 10 ordered steps, adjacent colors stop being distinguishable: use a continuous scale that interpolates through sequentialRamp(hue, 10, theme) instead of discrete steps.",
+        "Use data-diverging-{hues}-{steps}-{index} only when the values have a meaningful midpoint, such as a target, baseline, or zero. The middle index is the neutral midpoint and the two ends are the extremes in opposite directions. Tokens cover 3, 5, 7, and 9 steps; take 11 steps from divergingRamp(palette, steps, theme).",
+        "Ramp functions return static CSS oklch() strings for one theme by default; pass { format: 'hex' } only where oklch() cannot be used (browsers older than Chrome 111, Safari 15.4, or Firefox 113, or code that parses colors). Pass the active theme and recompute the colors when it changes; they do not follow data-theme the way the CSS tokens do.",
         "Use data-win-loss for a binary or small fixed outcome set; win-alt is the green alternative to the default win.",
         "Chart chrome follows the foreground hierarchy: primary for axis titles and annotations, secondary for tick labels and zero lines, tertiary for axis and rule lines, and quaternary for gridlines. Use data-misc for neutral supporting marks drawn as data.",
         "Use data-intent, data-status-device, and data-score-safety only when the chart encodes that status or domain meaning. A heatmap may map intensity to the opacity of one data-intent color.",
@@ -367,7 +370,46 @@
       ],
       "accessibility": [
         "Provide labels, shapes, patterns, or another non-color encoding whenever the data distinction matters."
-      ]
+      ],
+      "references": [
+        { "label": "Data ramp generation", "path": "docs/guidelines/color-generation.md#14-data-ramps" }
+      ],
+      "ramps": {
+        "module": "@ds-mo/tokens/ramps",
+        "sequential": {
+          "function": "sequentialRamp(hue, steps, theme, { format })",
+          "tokenPattern": "--color-data-sequence-{hue}-{steps}-{index}",
+          "order": "Array position 0 is token index 1, the most emphatic step; the last position is the least emphatic. In light theme that runs dark to light, in dark theme light to dark.",
+          "tokenSteps": {
+            "1": ["bold"],
+            "2": ["bold", "medium"],
+            "3": ["strong", "bold", "medium"],
+            "4": ["strong", "bold", "medium", "faint"]
+          },
+          "generated": {
+            "minSteps": 5, "maxSteps": 10,
+            "space": "oklch", "hue": "family", "from": "strong", "to": "faint", "lightness": "equal-steps", "endpointChroma": "own", "innerChroma": "bold", "gamut": "display-p3", "lightnessRounding": "whole-percent", "chromaRounding": "floor-hundredth", "output": "oklch", "fallback": "srgb-hex"
+          },
+          "aboveMax": "Use a continuous scale that interpolates through the 10-step ramp; discrete steps beyond 10 are not distinguishable."
+        },
+        "diverging": {
+          "function": "divergingRamp(palette, steps, theme, { format })",
+          "tokenPattern": "--color-data-diverging-{hues}-{steps}-{index}",
+          "order": "Each arm runs from its extreme to the midpoint. The first hue's arm comes first, then the midpoint, then the second hue's arm mirrored.",
+          "midpoint": { "hue": "grey", "tone": "faint" },
+          "tokenSteps": {
+            "3": ["medium"],
+            "5": ["bold", "medium"],
+            "7": ["bold", "medium", "faint"],
+            "9": ["strong", "bold", "medium", "faint"]
+          },
+          "generated": {
+            "minSteps": 11, "maxSteps": 11,
+            "space": "oklch", "hue": "family", "from": "strong", "to": "faint", "lightness": "equal-steps", "endpointChroma": "own", "innerChroma": "bold", "gamut": "display-p3", "lightnessRounding": "whole-percent", "chromaRounding": "floor-hundredth", "output": "oklch", "fallback": "srgb-hex"
+          },
+          "aboveMax": "Use a continuous diverging scale that interpolates through the 11-step ramp."
+        }
+      }
     },
     {
       "id": "token-family:color.reference",

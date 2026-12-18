@@ -22,8 +22,9 @@ const SELECTION_ROLES = new Set(['direct', 'recipe-part', 'last-resort']);
 const FAMILY_FIELDS = new Set([
   'id', 'kind', 'category', 'audience', 'status', 'summary', 'tokenPatterns',
   'selectionRole', 'useWhen', 'avoidWhen', 'constraints', 'recipes',
-  'accessibility', 'references',
+  'accessibility', 'references', 'ramps',
 ]);
+const RAMP_FAMILY_ID = 'token-family:color.data';
 const RECIPE_FIELDS = new Set([
   'id', 'kind', 'status', 'summary', 'useWhen', 'avoidWhen', 'tokenRoles',
   'compositionRules', 'variants', 'stateOwnership', 'accessibility', 'examples',
@@ -143,6 +144,12 @@ function validateFamilies(ids, recipeIds) {
     assertStringList(family.constraints, `${family.id}.constraints`);
     assertStringList(family.accessibility, `${family.id}.accessibility`, { optional: true });
     assertReferences(family.references, `${family.id}.references`);
+    // The ramp rule is validated against the shipped tokens by the compiler
+    // (scripts/lib/data-ramps.mjs); here it is only scoped to the data family.
+    if (family.ramps != null) {
+      if (family.id !== RAMP_FAMILY_ID) fail(`${family.id}.ramps is only allowed on ${RAMP_FAMILY_ID}.`);
+      if (typeof family.ramps !== 'object' || Array.isArray(family.ramps)) fail(`${family.id}.ramps must be an object.`);
+    }
     if (family.recipes != null) {
       assertStringList(family.recipes, `${family.id}.recipes`);
       for (const recipeId of family.recipes) {
@@ -341,6 +348,41 @@ export interface TokenFamilyAgentEntry {
   recipes?: \`token-recipe:\${string}\`[];
   accessibility?: string[];
   references?: GuidanceReference[];
+  ramps?: DataRampSpec;
+}
+
+export type DataRampTone = 'strong' | 'bold' | 'medium' | 'faint';
+
+export interface DataRampGeneration {
+  minSteps: number;
+  maxSteps: number;
+  space: 'oklch';
+  hue: 'family';
+  from: DataRampTone;
+  to: DataRampTone;
+  lightness: 'equal-steps';
+  endpointChroma: 'own';
+  innerChroma: DataRampTone;
+  gamut: 'display-p3';
+  lightnessRounding: 'whole-percent';
+  chromaRounding: 'floor-hundredth';
+  output: 'oklch';
+  fallback: 'srgb-hex';
+}
+
+export interface DataRampKindSpec {
+  function: string;
+  tokenPattern: string;
+  order: string;
+  tokenSteps: Record<string, DataRampTone[]>;
+  generated: DataRampGeneration;
+  aboveMax: string;
+}
+
+export interface DataRampSpec {
+  module: string;
+  sequential: DataRampKindSpec;
+  diverging: DataRampKindSpec & { midpoint: { hue: string; tone: DataRampTone } };
 }
 
 export interface TokenRecipeRole {

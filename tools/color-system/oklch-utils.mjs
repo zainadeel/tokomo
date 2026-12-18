@@ -7,7 +7,7 @@
 // resolves as a URL, 404s, and takes the whole colour tool down.
 // Node-only helpers belong in a separate module — see ./apca.mjs.
 
-function clamp01(value) {
+export function clamp01(value) {
   return Math.min(1, Math.max(0, value));
 }
 

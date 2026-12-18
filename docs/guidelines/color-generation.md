@@ -23,6 +23,7 @@ The repository-level color is defined by these files:
 7. `tools/color-system/run-color-generation-workflow.mjs`
 8. `tools/color-system/apca.mjs`
 9. `scripts/report-contrast.mjs`
+10. `scripts/lib/data-ramps.mjs` and `scripts/lib/data-ramp-runtime.mjs` (chart ramps; Section 14)
 
 This repository stores exported token artifacts and now also includes a repo-local reference workflow for palette working files. If external scripts are still used outside this repository, record their exact usage in the same PR that changes the palette.
 
@@ -491,3 +492,61 @@ Exceptions are listed in `KNOWN_CONTRAST_EXCEPTIONS` in `scripts/lib/active-cont
 Light `excellent` (white on blue L50, $5.86{:}1$) clears normal text and is not an exception. Dark mode deliberately keeps black numerals on every tier; that is not an inconsistency to fix. The matching `data-score-safety` chart fills use the same light references.
 
 Safety score must never be the only cue for its tier. Pair the color with the score value or a text label, which the large numeral already provides.
+
+## 14. Data Ramps
+
+Charts need more ordered steps than Figma can sensibly hold as variables. TokoMo owns this rule rather than Figma: the step counts the data tokens cover stay Figma-first, and every larger count is generated from those same reference tones at runtime. Usage rules are in `token-family:color.data` in the agent contract; this section is the generation spec.
+
+The machine-readable source is the `ramps` block of that family in `src/agent/token-families.agent.json`, published in `@ds-mo/tokens/agent`. `scripts/lib/data-ramps.mjs` reads it at build time, and `@ds-mo/tokens/ramps` implements it. Change the rule there, not in prose alone.
+
+### 14.1 Token-Defined Steps
+
+Step 1 (array position 0) is always the most emphatic. Each entry names the hue's reference tone:
+
+| Steps | Sequential `data-sequence-{hue}-{steps}-*` | Diverging arm `data-diverging-{hues}-{steps}-*` |
+| --- | --- | --- |
+| 1 | bold | — |
+| 2 | bold, medium | — |
+| 3 | strong, bold, medium | medium · midpoint · medium |
+| 4 | strong, bold, medium, faint | — |
+| 5 | generated | bold, medium · midpoint · medium, bold |
+| 7 | generated | bold, medium, faint · midpoint · faint, medium, bold |
+| 9 | generated | strong, bold, medium, faint · midpoint · faint, medium, bold, strong |
+| 11 | — | generated |
+
+The diverging midpoint is grey faint. A diverging arm runs from its extreme to the midpoint; the second hue's arm is mirrored.
+
+The build fails if any shipped `data-sequence-*` or `data-diverging-*` token aliases a tone other than the one this table names, in either theme. A Figma export cannot silently drift from the rule.
+
+### 14.2 Generated Steps
+
+For counts above the token-defined ones, `sequentialRamp(hue, steps, theme, { format })` builds the ramp in OKLCH:
+
+1. **Hue** is pinned to the hue family's angle (`blue-250` → 250).
+2. **Endpoints** are the family's strong tone (position 0) and faint tone (last position), returned as their token values. In light theme strong is the darkest end; dark theme flips this, so strong is the lightest.
+3. **Lightness** is divided into equal steps between the endpoints: $L_i = L_{strong} + (L_{faint} - L_{strong})\,\frac{i}{n-1}$.
+4. **Chroma** of every inner stop is the family's bold chroma (blue: 0.18 light, 0.20 dark). Endpoints keep their own chroma.
+5. **Rounding and gamut**: each inner stop is rounded the way token names are. Lightness is rounded to a whole percent first. The bold chroma is then fitted to Display P3 at that lightness with `fitOklchToP3Gamut`, which reduces chroma only. Finally the chroma is floored to 0.01, so the rounded stop stays inside P3.
+6. **Output** is a CSS `oklch()` string by default, written like the reference tokens' CSS (`oklch(62% 0.18 250)`). It works anywhere the token CSS does: Chrome 111, Safari 15.4, Firefox 113 and later. `{ format: 'hex' }` returns the fallback instead, as uppercase sRGB hex. That is the same rounded colour through `oklchToHex`, the conversion that produces the reference tokens' Figma-mirror hex. Use hex only for older browsers or for code that parses colours itself.
+
+`divergingRamp(palette, steps, theme, { format })` builds each generated arm with the same rule, with $(steps-1)/2$ steps per arm, around the grey faint midpoint.
+
+The functions are deterministic and dependency-free, and they return fresh arrays. They run in any bundler that parses ES2017.
+
+### 14.3 Caps
+
+| Ramp | Hard cap | Reason |
+| --- | --- | --- |
+| Sequential | 10 steps | At 10 steps the light-theme lightness step is $\Delta L \approx 6.7$ (L32 → L92). Beyond it, adjacent marks stop being reliably distinguishable. |
+| Diverging | 11 steps | Five steps per arm plus the midpoint, the same per-arm resolution as a 5-step sequential ramp. |
+
+Requests above the cap throw a `RangeError`. Use a continuous scale instead: interpolate through `sequentialRamp(hue, 10, theme)` (or the 11-step diverging ramp) rather than inventing discrete colors.
+
+### 14.4 Theme And Platform Notes
+
+The ramp returns static values for one theme; unlike the CSS tokens it does not follow `data-theme`. Consumers pass the active theme and recompute on change.
+
+For token-defined counts, both formats return exactly what the tokens ship. The `oklch` format returns the reference tone's CSS value, and `hex` returns the token's Figma hex.
+
+Generated inner stops can sit outside sRGB at bold chroma. The `oklch` default keeps them as specified, inside P3, and lets the browser render them on wide-gamut displays as it does the CSS tokens. The `hex` fallback clips per channel as Section 4.2 describes. A hex step is therefore the sRGB rendering of its OKLCH spec, as the reference tokens' hex is, rather than a hue-preserving sRGB gamut map.
+

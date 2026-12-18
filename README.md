@@ -81,6 +81,27 @@ import tokens from '@ds-mo/tokens/json';
 import colors from '@ds-mo/tokens/json/colors';
 ```
 
+### Chart ramps
+
+Ordered chart scales with more than the token-defined steps take their colors from
+`@ds-mo/tokens/ramps`. It returns CSS `oklch()` strings by default, the same baseline
+as the token CSS (Chrome 111, Safari 15.4, Firefox 113). Pass `{ format: 'hex' }`
+for an uppercase sRGB hex fallback, for older browsers or code that parses colors.
+
+```ts
+import { sequentialRamp, divergingRamp } from '@ds-mo/tokens/ramps';
+
+sequentialRamp('blue', 6, 'light'); // ['oklch(32% 0.09 250)', …], most emphatic first
+sequentialRamp('blue', 6, 'light', { format: 'hex' }); // ['#01345E', …]
+divergingRamp('blue-orange', 11, 'dark'); // odd counts; the middle entry is the neutral midpoint
+```
+
+1–4 sequential steps (and 3, 5, 7, 9 diverging steps) return the `data-sequence-*`
+and `data-diverging-*` token values exactly; larger counts are generated in OKLCH up
+to 10 sequential and 11 diverging steps. The values are static for one theme, so pass
+the active theme and recompute when it changes. The rule is in
+[`docs/guidelines/color-generation.md` §14](docs/guidelines/color-generation.md#14-data-ramps).
+
 ### Selection guidance
 
 `@ds-mo/tokens/agent` is the single machine-readable contract for choosing and composing tokens. It contains framework-neutral principles, the nine color intents, token-family guidance, and recipes for semantic color pairing, interaction layers, typography composites, and elevation.

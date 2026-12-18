@@ -33,6 +33,7 @@ TokoMo is an npm package (`@ds-mo/tokens`) that ships **design tokens** as:
 - A native mobile JSON bundle (`dist/mobile/manifest.json` and nine `dist/mobile/tokens/` files), exported through `@ds-mo/tokens/mobile` and `@ds-mo/tokens/mobile/*`
 - Framework-neutral selection and composition guidance (`dist/agent.json`, exported only as `@ds-mo/tokens/agent`)
 - TypeScript constants for all token names (`dist/index.mjs` / `.cjs` / `.d.ts`)
+- Chart ramp functions (`dist/ramps.mjs` / `.cjs` / `.d.ts`, exported as `@ds-mo/tokens/ramps`): `sequentialRamp` and `divergingRamp` return sRGB hex for data scales with more steps than the data tokens define
 - Reset and global base CSS (generic utility classes are not shipped)
 
 It's the **foundation** of the ds-mo design-system trilogy: `@ds-mo/tokens` → `@ds-mo/icons` → `@ds-mo/ui` (CompoMo). TokoMo is Figma-first — raw token JSON is exported from Figma variables and dropped into `src/`, then build scripts generate the distributable artifacts.
@@ -128,6 +129,8 @@ scripts/
   report-contrast.mjs           # WCAG + APCA report over shipped pairings (manual, not in build)
   lib/
     token-compiler.mjs          # Source manifest → normalized graph → validated artifacts
+    data-ramps.mjs              # Validates data-sequence/diverging tokens against the ramp spec; emits dist/ramps.*
+    data-ramp-runtime.mjs       # Ramp runtime serialised into dist/ramps.* (ES2017, self-contained)
     mobile-tokens.mjs           # Native validation + mobile manifest and source JSON bundle
     manual-effects.mjs          # Authored compiler input for composite effect tokens
     transactional-output.mjs    # Failure-safe generated output replacement + rollback
@@ -252,7 +255,7 @@ then rewrites back.
 1. **Load** — read every Figma/DTCG source declared by the authoritative manifest in `scripts/lib/token-compiler.mjs`, plus registered derived/manual tokens.
 2. **Scope and normalize** — source entries declare `shared`, `web`, or `mobile`. Normalize shared + web sources into the CSS graph, retaining source path, type, mode, aliases, Figma extensions, provenance, and deterministic output ordering. Mobile primitives and native text styles are validated separately from the same loaded manifest so overlapping web/mobile paths cannot collide or leak.
 3. **Validate globally** — reject malformed values, mode mismatches, missing/invalid aliases, dependency cycles, ignored token branches, and CSS/TypeScript name collisions.
-4. **Render in memory** — generate the four committed `src/*.css` files plus legacy JSON, token index, and TypeScript constants from the web graph. Emit the native mobile bundle from validated shared + mobile source bytes, preserving native formats and adding a versioned manifest with file checksums.
+4. **Render in memory** — generate the four committed `src/*.css` files plus legacy JSON, token index, and TypeScript constants from the web graph. Validate the data-sequence and data-diverging tokens against the `ramps` spec in the agent source and render `ramps.{mjs,cjs,d.ts}` from them; a Figma export whose aliases disagree with the spec fails here. Emit the native mobile bundle from validated shared + mobile source bytes, preserving native formats and adding a versioned manifest with file checksums.
 5. **Stage and validate guidance** — populate a temporary `dist/`, validate the agent manifest against graph-derived `tokens.json`, and emit agent artifacts.
 6. **Replace transactionally** — replace generated `src/*.css` and `dist/` only after all prior steps succeed; roll back replacements on filesystem failure.
 
@@ -478,6 +481,7 @@ Must be done manually by the package owner once:
 | Native mobile export / validation | `scripts/lib/mobile-tokens.mjs`; source registration in `TOKEN_SOURCE_MANIFEST` |
 | Text style recipes (documentation only) | `token-recipe:typography-composites` in `src/agent/token-families.agent.json`; this package ships no `.text-*` classes |
 | Token selection guidance and recipes | `src/agent/token-families.agent.json` |
+| Chart ramp rule (step-to-tone mapping, caps, OKLCH generation) | `ramps` in `token-family:color.data` of `src/agent/token-families.agent.json`; runtime in `scripts/lib/data-ramp-runtime.mjs`; spec prose in `docs/guidelines/color-generation.md` §14 |
 | Agent guidance schema | `agent/schemas/token-agent.schema.json` |
 | Effects (shadows, radii) | `src/json/effects/` |
 | Token loading, validation, and artifact generation | `scripts/lib/token-compiler.mjs` |

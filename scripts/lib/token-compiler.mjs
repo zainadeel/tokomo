@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileMobileArtifacts } from './mobile-tokens.mjs';
@@ -1429,6 +1429,19 @@ export async function compileTokenProject({
   if (mobileSources.length) {
     const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
     for (const [file, contents] of compileMobileArtifacts(mobileSources, pkg)) {
+      compilation.artifacts.set(file, contents);
+    }
+  }
+  // Chart ramps ship with the production graph only: the rule lives in the
+  // agent source, and fixture graphs carry no data-sequence tokens.
+  const agentSourcePath = path.join(root, 'src/agent/token-families.agent.json');
+  if (manifest === TOKEN_SOURCE_MANIFEST && existsSync(agentSourcePath)) {
+    // Loaded lazily: it pulls in tools/color-system/oklch-utils.mjs, which a
+    // token-only project (such as the mobile build fixtures) does not carry.
+    const { buildRampData, rampSpecFromAgentSource, renderRampModules } = await import('./data-ramps.mjs');
+    const agentSource = JSON.parse(readFileSync(agentSourcePath, 'utf8'));
+    const rampData = buildRampData(graph, rampSpecFromAgentSource(agentSource));
+    for (const [file, contents] of renderRampModules(rampData)) {
       compilation.artifacts.set(file, contents);
     }
   }

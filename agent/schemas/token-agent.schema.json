@@ -115,6 +115,79 @@
         "references": {
           "type": "array",
           "items": { "$ref": "#/$defs/reference" }
+        },
+        "ramps": { "$ref": "#/$defs/dataRamps" }
+      }
+    },
+    "rampTone": { "enum": ["strong", "bold", "medium", "faint"] },
+    "rampTokenSteps": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[1-9][0-9]*$" },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "$ref": "#/$defs/rampTone" }
+      }
+    },
+    "rampGeneration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minSteps", "maxSteps", "space", "hue", "from", "to", "lightness", "endpointChroma", "innerChroma", "gamut", "output"],
+      "properties": {
+        "minSteps": { "type": "integer", "minimum": 1 },
+        "maxSteps": { "type": "integer", "minimum": 1 },
+        "space": { "const": "oklch" },
+        "hue": { "const": "family" },
+        "from": { "$ref": "#/$defs/rampTone" },
+        "to": { "$ref": "#/$defs/rampTone" },
+        "lightness": { "const": "equal-steps" },
+        "endpointChroma": { "const": "own" },
+        "innerChroma": { "$ref": "#/$defs/rampTone" },
+        "gamut": { "const": "display-p3" },
+        "output": { "const": "srgb-hex" }
+      }
+    },
+    "dataRamps": {
+      "type": "object",
+      "description": "Machine-readable rule for chart ramps: the token-defined step counts and the OKLCH generation rule beyond them. The module it names implements it.",
+      "additionalProperties": false,
+      "required": ["module", "sequential", "diverging"],
+      "properties": {
+        "module": { "type": "string", "minLength": 1 },
+        "sequential": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["function", "tokenPattern", "order", "tokenSteps", "generated", "aboveMax"],
+          "properties": {
+            "function": { "type": "string", "minLength": 1 },
+            "tokenPattern": { "type": "string", "minLength": 1 },
+            "order": { "type": "string", "minLength": 1 },
+            "tokenSteps": { "$ref": "#/$defs/rampTokenSteps" },
+            "generated": { "$ref": "#/$defs/rampGeneration" },
+            "aboveMax": { "type": "string", "minLength": 1 }
+          }
+        },
+        "diverging": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["function", "tokenPattern", "order", "midpoint", "tokenSteps", "generated", "aboveMax"],
+          "properties": {
+            "function": { "type": "string", "minLength": 1 },
+            "tokenPattern": { "type": "string", "minLength": 1 },
+            "order": { "type": "string", "minLength": 1 },
+            "midpoint": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["hue", "tone"],
+              "properties": {
+                "hue": { "type": "string", "minLength": 1 },
+                "tone": { "$ref": "#/$defs/rampTone" }
+              }
+            },
+            "tokenSteps": { "$ref": "#/$defs/rampTokenSteps" },
+            "generated": { "$ref": "#/$defs/rampGeneration" },
+            "aboveMax": { "type": "string", "minLength": 1 }
+          }
         }
       }
     },

@@ -25,6 +25,8 @@ async function fixture(t, sourceId, mutate) {
     if (source.id === sourceId) mutate(document);
     await writeFile(target, JSON.stringify(document));
   }
+  // The ramp rule lives in the agent source; copy it so chart ramps are emitted too.
+  await cp(path.join(root, 'src/agent'), path.join(temporary, 'src/agent'), { recursive: true });
   return temporary;
 }
 

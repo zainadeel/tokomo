@@ -7,6 +7,21 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [10.4.0](https://github.com/zainadeel/tokomo/compare/v10.3.1...v10.4.0) (2026-12-18)
+
+
+### Added
+
+* **colors:** add @ds-mo/tokens/ramps for chart scales beyond the data tokens ([c20c6ba](https://github.com/zainadeel/tokomo/commit/c20c6ba365ac574c868307f6fd046baaa5f03279))
+* **colors:** add 1-step sequence and 3-step diverging data tokens ([16ae672](https://github.com/zainadeel/tokomo/commit/16ae6726c70cb5f0c0e2ea34a338b0568580ae0e))
+* **colors:** add chart ramps and new data sequence/diverging tokens ([b07725b](https://github.com/zainadeel/tokomo/commit/b07725bae95506f497b199b6f9cd3e0610afc3e4))
+* **colors:** output oklch from ramps by default with a hex fallback ([1577f44](https://github.com/zainadeel/tokomo/commit/1577f4463d369bded452a51e9e258ae8d5e65b86))
+
+
+### Fixed
+
+* **colors:** point dark diverging-blue-orange-7-5 at orange faint ([8223197](https://github.com/zainadeel/tokomo/commit/822319783d6251723dc990a6d1260304bf794aba))
+
 ## [10.3.1](https://github.com/zainadeel/tokomo/compare/v10.3.0...v10.3.1) (2026-12-18)
 
 

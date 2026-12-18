@@ -800,7 +800,8 @@ function run(modes, css) {
     "Every foreground pairing below $3{:}1$ in at least one theme. $3{:}1$ is the AA minimum for " +
       "**large** text (24px, or 18.5px bold) and the 1.4.11 minimum for a meaningful icon, so a " +
       "pairing below it cannot carry text at any size and cannot carry an icon. It is decorative " +
-      "only — suitable for a disabled-state hint or a de-emphasis wash, nothing that must be read."
+      "only — nothing that must be read. Disabled controls do not use these pairings; they keep their " +
+      "resting colors and fade at the root with `--effect-opacity-medium`."
   );
   lines.push("");
 

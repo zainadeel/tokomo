@@ -1199,7 +1199,7 @@ const INTENT_DISTINCTIONS = [
   },
   {
     label: 'Neutral or disabled?',
-    guidance: 'Neutral communicates a genuinely neutral state. Disabled and de-emphasized content belong to the ordinary foreground hierarchy and interaction behavior.',
+    guidance: 'Neutral communicates a genuinely neutral state. A disabled control keeps its resting colors and fades as a whole with the disabled-state recipe; de-emphasized content belongs to the ordinary foreground hierarchy.',
   },
   {
     label: 'AI or semantic status?',
@@ -1303,12 +1303,13 @@ const RECIPE_CATEGORIES = [
   {
     id: 'color',
     label: 'Color and interaction',
-    description: 'Content hierarchy, borders, semantic surfaces, and interaction feedback.',
+    description: 'Content hierarchy, borders, semantic surfaces, interaction feedback, and disabled state.',
     recipeIds: [
       'token-recipe:foreground-hierarchy',
       'token-recipe:neutral-border-hierarchy',
       'token-recipe:semantic-color-pairing',
       'token-recipe:interaction-layers',
+      'token-recipe:disabled-state',
     ],
     defaultRecipe: 'token-recipe:semantic-color-pairing',
   },
@@ -1333,6 +1334,7 @@ const RECIPE_SELECTION_RULES = {
   'token-recipe:neutral-border-hierarchy': 'Choose the border step from what makes the element identifiable: the stroke itself, another affordance, or decorative structure only.',
   'token-recipe:semantic-color-pairing': 'Choose the intent from meaning, choose the intensity from emphasis, then use the foreground and border intended for that surface.',
   'token-recipe:interaction-layers': 'Choose hover, pressed, selected, and focus feedback from the surface underneath the interaction.',
+  'token-recipe:disabled-state': 'Fade the disabled component once, at its root, and keep every resting color underneath the fade.',
   'token-recipe:typography-composites': 'Choose the text role and size first, then choose regular or emphasis without changing the rest of the composition.',
   'token-recipe:elevation-composition': 'Choose the depth relationship first, then keep the shadow, highlight, and combined value on the same elevation suffix.',
 };
@@ -1357,6 +1359,9 @@ const RECIPE_VARIANT_GROUPS = {
     { label: 'Ordinary surfaces', ids: ['primary-secondary'] },
     { label: 'Semantic surfaces', ids: ['faint', 'medium', 'bold', 'strong'] },
     { label: 'Specialized and literal-hue surfaces', ids: ['specialized-context', 'literal-color-intent'] },
+  ],
+  'token-recipe:disabled-state': [
+    { label: 'Disabled controls', ids: ['disabled-root', 'disabled-nested'] },
   ],
   'token-recipe:typography-composites': [
     { label: 'Display', ids: ['text-display-medium', 'text-display-medium-emphasis', 'text-display-small', 'text-display-small-emphasis'] },

@@ -102,7 +102,7 @@ test('foreground and neutral-border hierarchies carry their usage and contrast c
     rule.includes('Use secondary for supporting content')
   ));
   assert.ok(foreground.compositionRules.some(rule =>
-    rule.includes('Restrict tertiary and quaternary') && rule.includes('inactive or disabled')
+    rule.includes('Restrict tertiary and quaternary') && rule.includes('purely decorative')
   ));
   assert.ok(foreground.accessibility.some(rule =>
     rule.includes('primary and secondary') && rule.includes('4.5:1')

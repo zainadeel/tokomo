@@ -35,7 +35,7 @@
       ],
       "avoidWhen": [
         "The state has a clearer success, risk, failure, brand, guide, AI, or reserved product meaning.",
-        "Styling ordinary disabled or de-emphasized content; use the ordinary foreground hierarchy and disabled behavior instead."
+        "Styling a disabled control, which keeps its resting colors and uses the disabled-state recipe, or de-emphasizing content, which uses the ordinary foreground hierarchy."
       ]
     },
     {
@@ -178,7 +178,8 @@
         "Select the semantic intent before selecting a tone tier.",
         "Faint surfaces default to ordinary primary or secondary foregrounds; medium, bold, and strong surfaces use their matching on-background foregrounds.",
         "Use the primary foreground for primary content (titles, labels, values, main text) and secondary for supporting content (descriptions, helper text, metadata, placeholders).",
-        "Restrict tertiary and quaternary foregrounds to inactive or disabled components and purely decorative content; never use them to quiet active information.",
+        "Restrict tertiary and quaternary foregrounds to purely decorative content and component-owned non-text strokes; never use them to quiet active information or to show that a control is disabled.",
+        "A disabled control keeps its resting fill, foreground, and border tokens; the disabled-state recipe fades its root with opacity instead.",
         "Use tertiary borders for decorative structure, secondary borders as the default control boundary, and primary borders for a structural edge that needs more definition. An outline that alone identifies a small control, such as a checkbox, is a component-owned stroke in the tertiary foreground.",
         "Use background-primary for the page or card body and background-secondary for secondary surfaces and card chrome.",
         "Use dividers only for internal rules that separate content inside a surface; they are not a general component border.",
@@ -189,7 +190,8 @@
         "token-recipe:foreground-hierarchy",
         "token-recipe:neutral-border-hierarchy",
         "token-recipe:semantic-color-pairing",
-        "token-recipe:interaction-layers"
+        "token-recipe:interaction-layers",
+        "token-recipe:disabled-state"
       ],
       "accessibility": [
         "Primary and secondary foregrounds clear 4.5:1 on their documented backgrounds; tertiary foregrounds clear 3:1 but are not normal-text defaults.",
@@ -210,7 +212,8 @@
         "Adding pointer, selection, and focus feedback to an interactive surface."
       ],
       "avoidWhen": [
-        "The surface has a specialized interaction family, or the element is disabled.",
+        "The surface has a specialized interaction family.",
+        "Adding hover or pressed feedback to a disabled element; it keeps any selected layer and uses the disabled-state recipe.",
         "Using the selected token as the CSS :active pointer state."
       ],
       "constraints": [
@@ -265,7 +268,7 @@
       "accessibility": [
         "On opaque fixed-context backgrounds, primary and secondary foregrounds clear 4.5:1 and tertiary foregrounds clear 3:1.",
         "On opaque fixed-context backgrounds, primary borders clear 3:1; secondary and tertiary borders are decorative.",
-        "Translucent foreground and border contrast depends on the rendered backdrop after filtering and compositing. Verify 4.5:1 for primary and secondary text and 3:1 for meaningful non-text strokes; tertiary and quaternary retain their inactive or decorative restrictions.",
+        "Translucent foreground and border contrast depends on the rendered backdrop after filtering and compositing. Verify 4.5:1 for primary and secondary text and 3:1 for meaningful non-text strokes; tertiary and quaternary retain their decorative-only restriction.",
         "Backdrop blur reduces visual detail but does not guarantee contrast; a uniform backdrop is unchanged by blur. If the actual backdrop cannot be verified, choose an opaque surface and its matching foregrounds.",
         "Do not mix an ordinary foreground with a fixed-context background unless that pairing is explicitly verified.",
         "Over --color-media-overlay, only --color-media-foreground-primary is fully accessible: it clears 4.5:1 even in the worst case of pure white media beneath the overlay (about 5.7:1). Secondary and lower media foregrounds fall below 4.5:1 over bright media; use primary for text and meaningful icons. Supporting decorative strokes, such as a --color-media-border-secondary outline on a control whose label and icon use primary, are acceptable."
@@ -630,16 +633,21 @@
       "tokenPatterns": ["--effect-opacity-*"],
       "selectionRole": "direct",
       "useWhen": [
-        "A treatment intentionally needs one of the system's low, medium, or high opacity levels."
+        "A treatment intentionally needs one of the system's low, medium, or high opacity levels.",
+        "Showing that a control is disabled: apply --effect-opacity-medium once, to the root of the disabled component, as the disabled-state recipe describes."
       ],
       "avoidWhen": [
-        "De-emphasizing text that should use the foreground hierarchy, disabling interaction, or choosing an interaction overlay."
+        "De-emphasizing text that should use the foreground hierarchy, or choosing an interaction overlay.",
+        "Fading individual children of a disabled control, or fading a nested disabled control again inside an ancestor that is already faded."
       ],
       "constraints": [
-        "Opacity affects the entire rendered element, including its descendants; choose a semantic color token when only color should change."
+        "Opacity affects the entire rendered element, including its descendants; choose a semantic color token when only color should change.",
+        "For a disabled control, opacity on the root is the whole visual treatment: keep its resting fill, foreground, and border tokens rather than switching to tertiary, quaternary, or other low-emphasis colors."
       ],
+      "recipes": ["token-recipe:disabled-state"],
       "accessibility": [
-        "Verify that essential content remains perceivable after opacity is applied."
+        "Verify that essential content remains perceivable after opacity is applied.",
+        "Disabled controls are exempt from WCAG contrast minimums; communicate the disabled state through semantics, not the fade alone."
       ]
     },
     {
@@ -764,7 +772,7 @@
         },
         {
           "id": "tertiary",
-          "summary": "Content inside an inactive or disabled component, or purely decorative content.",
+          "summary": "Purely decorative content.",
           "tokenPatterns": [
             "--color-foreground-tertiary",
             "--color-foreground-on-*-background-tertiary",
@@ -782,8 +790,8 @@
       "compositionRules": [
         "Use primary for primary content: titles, labels, values, and the main text of a component.",
         "Use secondary for supporting content: descriptions, helper text, metadata, and placeholders.",
-        "Restrict tertiary and quaternary to content inside a genuinely inactive or disabled component, or to purely decorative content whose removal would not change meaning, status, or hierarchy; quaternary is the fainter tier. Never use them to quiet active information.",
-        "Prefer the component's inactive or disabled state over choosing tertiary or quaternary by hand.",
+        "Restrict tertiary and quaternary to purely decorative content whose removal would not change meaning, status, or hierarchy; quaternary is the fainter tier. Never use them to quiet active information.",
+        "Do not choose tertiary or quaternary to show that a component is disabled. A disabled component keeps its resting foregrounds and is faded as a whole by the disabled-state recipe.",
         "A component may use tertiary for a non-text boundary, such as an unchecked checkbox or radio outline, when that exact treatment is verified to meet 3:1 on every supported surface.",
         "On medium, bold, or strong semantic surfaces, use the corresponding on-background hierarchy rather than an ordinary foreground.",
         "Inside a fixed context, keep the foreground and background in that same context family.",
@@ -816,8 +824,8 @@
         {
           "id": "foreground-standard-tertiary",
           "label": "Standard tertiary foreground",
-          "modifier": "inactive or decorative",
-          "when": "Content inside an inactive or disabled component, or purely decorative content, sits on the primary surface.",
+          "modifier": "decorative",
+          "when": "Purely decorative content sits on the primary surface.",
           "assignments": [
             { "role": "surface", "property": "background-color", "token": "--color-background-primary" },
             { "role": "tertiary", "property": "color", "token": "--color-foreground-tertiary" }
@@ -849,8 +857,8 @@
         {
           "id": "foreground-on-background-tertiary",
           "label": "On-background tertiary foreground",
-          "modifier": "inactive or decorative",
-          "when": "Inactive, disabled, or decorative content sits on its matching medium, bold, or strong semantic surface.",
+          "modifier": "decorative",
+          "when": "Purely decorative content sits on its matching medium, bold, or strong semantic surface.",
           "assignments": [
             { "role": "surface", "property": "background-color", "tokenPattern": "--color-background-*-*" },
             { "role": "tertiary", "property": "color", "tokenPattern": "--color-foreground-on-*-background-tertiary" }
@@ -882,8 +890,8 @@
         {
           "id": "foreground-context-tertiary",
           "label": "Context tertiary foreground",
-          "modifier": "inactive or decorative",
-          "when": "Inactive, disabled, or decorative content sits inside an always-dark, inverted, media, navigation, or translucent context.",
+          "modifier": "decorative",
+          "when": "Purely decorative content sits inside an always-dark, inverted, media, navigation, or translucent context.",
           "assignments": [
             { "role": "surface", "property": "background-color", "tokenPattern": "--color-*-background" },
             { "role": "tertiary", "property": "color", "tokenPattern": "--color-*-foreground-tertiary" }
@@ -921,8 +929,8 @@
         {
           "id": "foreground-chrome-tertiary",
           "label": "Chrome tertiary foreground",
-          "modifier": "inactive or decorative",
-          "when": "Inactive, disabled, or decorative content sits inside a floating chrome toolbar, control bar, or overlay panel.",
+          "modifier": "decorative",
+          "when": "Purely decorative content sits inside a floating chrome toolbar, control bar, or overlay panel.",
           "assignments": [
             { "role": "surface", "property": "background-color", "tokenPattern": "--color-chrome-background-*" },
             { "role": "tertiary", "property": "color", "token": "--color-chrome-foreground-tertiary" }
@@ -955,7 +963,7 @@
       "examples": [
         {
           "language": "css",
-          "content": ".surface { background: var(--color-background-primary); }\n.surface .label { color: var(--color-foreground-primary); }\n.surface .description { color: var(--color-foreground-secondary); }\n/* Tertiary only inside an inactive or disabled component. */\n.surface .control[aria-disabled='true'] { color: var(--color-foreground-tertiary); }\n\n/* On a medium, bold, or strong fill, switch to the matching on-background hierarchy. */\n.fill { background: var(--color-background-bold-brand); }\n.fill .label { color: var(--color-foreground-on-bold-background-primary); }\n.fill .description { color: var(--color-foreground-on-bold-background-secondary); }"
+          "content": ".surface { background: var(--color-background-primary); }\n.surface .label { color: var(--color-foreground-primary); }\n.surface .description { color: var(--color-foreground-secondary); }\n/* Tertiary only for purely decorative content. */\n.surface .ornament { color: var(--color-foreground-tertiary); }\n/* A disabled control keeps these colors; the disabled-state recipe fades its root. */\n.surface .control[aria-disabled='true'] { opacity: var(--effect-opacity-medium); }\n\n/* On a medium, bold, or strong fill, switch to the matching on-background hierarchy. */\n.fill { background: var(--color-background-bold-brand); }\n.fill .label { color: var(--color-foreground-on-bold-background-primary); }\n.fill .description { color: var(--color-foreground-on-bold-background-secondary); }"
         }
       ]
     },
@@ -1009,7 +1017,7 @@
         "A small control identified only by its outline, such as an unchecked checkbox or radio, uses the tertiary foreground as a component-owned non-text stroke, verified to meet 3:1 on every supported surface.",
         "Draw control strokes inset, as a box-shadow on the element or its top interaction layer, so they never change the control's size and stay visible above selected and hover washes.",
         "Do not rely on a secondary or tertiary border as the only thing identifying a control.",
-        "A semantic state such as invalid, focused, or disabled needs its documented semantic or interaction treatment and must not rely on the resting neutral border alone."
+        "A semantic state such as invalid or focused needs its documented semantic or interaction treatment and must not rely on the resting neutral border alone. A disabled control keeps its resting border and is faded by the disabled-state recipe."
       ],
       "variants": [
         {
@@ -1179,7 +1187,7 @@
         }
       ],
       "accessibility": [
-        "Verify primary and secondary text at 4.5:1 against the composited surface. Check meaningful non-text boundaries at 3:1; tertiary and quaternary retain the foreground-hierarchy recipe's inactive or decorative restrictions.",
+        "Verify primary and secondary text at 4.5:1 against the composited surface. Check meaningful non-text boundaries at 3:1; tertiary and quaternary retain the foreground-hierarchy recipe's decorative-only restriction.",
         "All nine semantic bold backdrops meet the primary 4.5:1, secondary 4.5:1, and tertiary 3:1 targets at rest in both themes under the repository's sRGB compositing model. This measured reference does not guarantee contrast over arbitrary imagery or after interaction overlays.",
         "Blur reduces spatial detail, not necessarily the luminance behind the text. Uniform regions remain unchanged by blur; validate actual backdrops rather than treating blur as a contrast guarantee."
       ],
@@ -1404,7 +1412,8 @@
         "Adding state feedback to any interactive surface that has a documented interaction family."
       ],
       "avoidWhen": [
-        "The element is disabled, or the background has no matching interaction family."
+        "Showing disabled state; use the disabled-state recipe.",
+        "The background has no matching interaction family."
       ],
       "tokenRoles": [
         {
@@ -1452,7 +1461,7 @@
         "Draw focus as an outline --dimension-stroke-width-025 wide at a --dimension-space-025 offset, in the focus color for the current surface. For an inset ring, draw it on the top layer with a negative offset of the same width.",
         "Paint a control's resting stroke inset on the top layer so it stays visible above the selected and hover washes; do not use a layout border on an interactive target.",
         "Selection changes fill and foreground only; it must not change text weight.",
-        "Do not apply hover or pressed layers when disabled.",
+        "Do not apply hover or pressed layers when disabled; a disabled control keeps its selected layer and is faded as a whole by the disabled-state recipe.",
         "On touch input, pressed feedback remains useful but hover should only be enabled for hover-capable fine pointers."
       ],
       "variants": [
@@ -1556,6 +1565,67 @@
         {
           "language": "css",
           "content": ".interactive { position: relative; z-index: 0; }\n.interactive::before, .interactive::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }\n.interactive::before { z-index: 1; }\n.interactive__content { position: relative; z-index: 2; }\n.interactive::after { z-index: 3; }\n.interactive[aria-selected='true']::before { background: var(--color-interaction-active-brand); }\n@media (hover: hover) and (pointer: fine) { .interactive:hover:not(:disabled)::after { background: var(--color-interaction-hover); } }\n.interactive:active:not(:disabled)::after { background: var(--color-interaction-pressed); }\n.interactive:focus-visible { outline: var(--dimension-stroke-width-025) solid var(--color-interaction-focus); outline-offset: var(--dimension-space-025); }"
+        }
+      ]
+    },
+    {
+      "id": "token-recipe:disabled-state",
+      "kind": "token-recipe",
+      "status": "stable",
+      "summary": "Fade a disabled control as one unit with the medium opacity level on its root, keeping its resting fill, foreground, and border.",
+      "useWhen": [
+        "A control, or a group of controls, is disabled and cannot be operated."
+      ],
+      "avoidWhen": [
+        "Showing a neutral, unavailable, or not-applicable state as information; use the neutral intent and the ordinary foreground hierarchy.",
+        "De-emphasizing active content; use the foreground hierarchy."
+      ],
+      "tokenRoles": [
+        { "id": "fade", "summary": "Opacity applied once, to the root of the disabled component.", "tokenPatterns": ["--effect-opacity-medium"], "required": true }
+      ],
+      "compositionRules": [
+        "Apply --effect-opacity-medium once, to the root of the disabled component, so its fill, foreground, border, icons, and nested parts fade together.",
+        "Keep the resting fill, foreground, and border tokens. Do not swap them for tertiary, quaternary, or other low-emphasis colors; the opacity is the whole visual treatment.",
+        "Do not put opacity on individual children of a disabled component.",
+        "A disabled control nested inside an ancestor that is already faded must not fade again; reset its own opacity to 1 so the subtree is faded exactly once.",
+        "Keep a disabled control's selected or checked appearance beneath the fade, but do not apply hover or pressed interaction layers.",
+        "Do not use blur, a neutral intent surface, or an overlay to show disabled state."
+      ],
+      "variants": [
+        {
+          "id": "disabled-root",
+          "label": "Disabled control",
+          "modifier": "root only",
+          "when": "A control or group of controls is disabled.",
+          "assignments": [
+            { "role": "fade", "property": "opacity", "token": "--effect-opacity-medium" }
+          ],
+          "notes": ["Fill, foreground, and border keep their resting tokens."]
+        },
+        {
+          "id": "disabled-nested",
+          "label": "Nested disabled control",
+          "modifier": "inside a faded ancestor",
+          "when": "A disabled control sits inside a disabled ancestor that already applies the fade.",
+          "assignments": [
+            { "role": "fade", "property": "opacity", "value": "1" }
+          ],
+          "notes": ["The ancestor's fade already covers this control; fading it again would compound the two opacities."]
+        }
+      ],
+      "stateOwnership": [
+        "The consuming implementation determines disabled state and exposes it with the native disabled attribute or aria-disabled; the fade only shows it.",
+        "The implementation blocks pointer and keyboard activation and shows a not-allowed cursor where hover-capable pointers are present."
+      ],
+      "accessibility": [
+        "WCAG 2.x exempts inactive user interface components from contrast minimums, so the faded result is not held to 4.5:1 or 3:1. Do not use the fade on anything that is still operable.",
+        "Communicate disabled state through semantics, not the fade alone.",
+        "In forced-colors mode, reset opacity to 1 and use the GrayText system color."
+      ],
+      "examples": [
+        {
+          "language": "css",
+          "content": ".control:disabled,\n.control[aria-disabled='true'] {\n  opacity: var(--effect-opacity-medium);\n  cursor: not-allowed;\n}\n\n/* Fade the subtree once: a disabled control inside a faded ancestor does not fade again. */\n:is(.control:disabled, .control[aria-disabled='true']) :is(.control:disabled, .control[aria-disabled='true']) {\n  opacity: 1;\n}\n\n@media (forced-colors: active) {\n  .control:disabled,\n  .control[aria-disabled='true'] { opacity: 1; color: GrayText; }\n}"
         }
       ]
     },

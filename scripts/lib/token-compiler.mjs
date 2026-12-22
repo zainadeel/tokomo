@@ -493,7 +493,8 @@ function parseNumericString(value, label) {
 }
 
 function toCalcExpr(value, baseVar) {
-  if (value === 0) return '0';
+  // calc(), min() and max() reject a unitless 0 where a length is expected.
+  if (value === 0) return '0px';
   if (value === 9999) return '9999px';
 
   const isNegative = value < 0;

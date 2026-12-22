@@ -1,12 +1,15 @@
 name: Browser
 
-# The Playwright focus tests cover `src/globals.css` behaviour only, so they run
-# when that CSS, its theme/reset neighbours, the tests, or the Playwright
+# The Playwright tests cover focus behaviour in `src/globals.css` and how the zero
+# and no-shadow tokens combine, so they run when that CSS, its theme/reset
+# neighbours, the dimension or effect tokens, the tests, or the Playwright
 # install can change — not on every PR.
 on:
   pull_request:
     branches: [main]
     paths:
+      - 'src/dimensions.css'
+      - 'src/effects.css'
       - 'src/globals.css'
       - 'src/reset.css'
       - 'src/themes/**'

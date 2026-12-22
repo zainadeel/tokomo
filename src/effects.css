@@ -134,9 +134,9 @@
      ───────────────────────────────────────────────────────────────────────── */
 
   /* ── elevated-none ─────────────────────────────────────────────────────── */
-  --effect-shadow-elevated-none:    none;
-  --effect-highlight-elevated-none: none;
-  --effect-elevation-elevated-none: none;
+  --effect-shadow-elevated-none:    0px 0px var(--color-background-transparent);
+  --effect-highlight-elevated-none: inset 0px 0px var(--color-background-transparent);
+  --effect-elevation-elevated-none: 0px 0px var(--color-background-transparent);
 
   /* ── elevated-sm ───────────────────────────────────────────────────────── */
   --effect-shadow-elevated-sm:

@@ -176,6 +176,43 @@ test('compact fixtures cover supported dimension, typography, and effect shapes'
   );
 });
 
+test('zero lengths carry a unit so they work inside calc(), min(), and max()', () => {
+  // Zero is only meaningful without a unit for multipliers and stacking order.
+  const unitless = /^--(?:dimension-(?:scale|z-index)|effect-opacity)-/;
+  const zeros = production.graph.nodes.filter(node =>
+    Object.values(node.values).some(value => /^[+-]?0(?:\.0+)?$/.test(value.cssValue)));
+  assert.deepEqual(
+    zeros.map(node => node.cssName).filter(name => !unitless.test(name)),
+    [],
+  );
+
+  for (const group of ['space', 'offset', 'size', 'radius']) {
+    const name = `--dimension-${group}-000`;
+    assert.equal(production.graph.byCssName.get(name).values.default.cssValue, '0px', name);
+  }
+});
+
+test('no-shadow tokens can join a comma-separated box-shadow list', () => {
+  const valueOf = name => production.graph.byCssName.get(name).values.default.cssValue;
+  const invisible = '0px 0px var(--color-background-transparent)';
+  assert.equal(valueOf('--effect-shadow-elevated-none'), invisible);
+  assert.equal(valueOf('--effect-highlight-elevated-none'), `inset ${invisible}`);
+  assert.equal(valueOf('--effect-elevation-elevated-none'), invisible);
+
+  // The referenced colour must stay fully transparent in both themes.
+  const { light, dark } = production.graph.byCssName.get('--color-background-transparent').values;
+  assert.equal(light.target, '--color-reference-white-0');
+  assert.equal(dark.target, '--color-reference-black-0');
+
+  // `none` inside a list invalidates the whole box-shadow declaration.
+  const shadows = production.graph.nodes.filter(node =>
+    /^--effect-(?:shadow|highlight|elevation)-/.test(node.cssName));
+  assert.ok(shadows.length > 0);
+  for (const node of shadows) {
+    assert.doesNotMatch(node.values.default.cssValue, /\bnone\b/, node.cssName);
+  }
+});
+
 test('compiler can omit optional manual effect inputs without crashing', async () => {
   const withoutManualEffects = await compileTokenProject({
     root,

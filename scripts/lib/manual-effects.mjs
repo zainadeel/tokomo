@@ -45,14 +45,19 @@ const transitionTokens = transitionKinds.flatMap(([kind, property]) =>
   })),
 );
 
+// `none` is only valid as a whole box-shadow value, so it invalidates any list it
+// joins. An invisible shadow can be combined. The highlight stays inset because
+// box-shadow only interpolates between layers that are both inset or both outer.
+const NO_SHADOW = '0px 0px var(--color-background-transparent)';
+
 const elevationGroups = [
   {
     id: 'elevated-none',
     comment: '/* ── elevated-none ─────────────────────────────────────────────────────── */',
     singleLine: true,
-    shadow: 'none',
-    highlight: 'none',
-    elevation: 'none',
+    shadow: NO_SHADOW,
+    highlight: `inset ${NO_SHADOW}`,
+    elevation: NO_SHADOW,
   },
   {
     id: 'elevated-sm',

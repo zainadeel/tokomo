@@ -66,7 +66,7 @@ function tokenEntries(category) {
  * resolve to 8px by default. Fixed layout values and unitless values do not.
  */
 function toPx(value) {
-  if (!value || value === '0') return 0;
+  if (!value) return 0;
   if (value === '9999px') return 9999;
   if (/^[\d.]+%$/.test(value)) return null;   // e.g. 100%
 

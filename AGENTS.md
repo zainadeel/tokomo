@@ -151,7 +151,7 @@ tools/site/              # Shared docs header styles and Light / Dark / System c
     setup-toolchain/   # Node from .nvmrc + exact npm check, shared by all npm workflows
   workflows/
     build.yml          # PR: npm ci, build, test, build docs, verify exports + src unchanged
-    browser.yml        # PR touching globals/reset/themes/browser tests/lockfile: Playwright focus tests
+    browser.yml        # PR touching globals/reset/themes/dimensions/effects/browser tests/lockfile: Playwright tests
     codeql.yml         # JS/TS security scan — PR + push + weekly Sunday cron
     pr-title.yml       # Lints PR titles as conventional commits
     release-please.yml # Opens release PRs for visible changelog types; auto-publishes on merge (OIDC)
@@ -168,7 +168,7 @@ release-please-config.json      # Release Please config (node, changelog section
 ```bash
 npm run build            # Full build — web CSS/JSON/TypeScript + native mobile bundle
 npm run test             # Token JSON mode preservation + OKLCH/contrast math + active-overlay matrix
-npm run test:browser     # Native and component focus ownership in Chromium/WebKit
+npm run test:browser     # Focus ownership and combinable zero/no-shadow tokens in Chromium/WebKit
 npm run test:update-compiler-baseline # Accept intentional public JSON/TS artifact changes
 npm run build:colors     # Color tokens only (fast iteration)
 npm run build:docs       # Rebuild docs/index.html (GH Pages browser)
@@ -214,7 +214,7 @@ The resting figures and the selected-state figures answer different questions. A
 
 Coverage of the selected-state matrix is enforced by `tests/active-contrast.test.mjs`: if a new `interaction.*-active` token is added without being wired into `buildActiveCombinations()`, the test suite fails rather than silently omitting it. Hover, pressed, and focus overlays are not yet measured.
 
-There is no separate lint command. `npm test` covers token-mode preservation, color math, the resting translucent hierarchy over every semantic bold backdrop, and the generated agent contract. The Build workflow re-runs the build, runs unit tests, builds docs, checks that every `package.json` `exports` target exists in `dist/` (`scripts/verify-exports.mjs`, so a new export needs no CI edit), and asserts `src/` was not mutated — the build rewrites the generated `src/*.css`, so that check is what catches stale committed CSS. The Browser workflow runs the Playwright focus tests only when a PR changes `src/globals.css`, `src/reset.css`, `src/themes/`, `tests/browser/`, `playwright.config.mjs`, or `package-lock.json`; run `npm run test:browser` locally whenever you touch focus behaviour. Browser tests require `npx playwright install chromium webkit` locally.
+There is no separate lint command. `npm test` covers token-mode preservation, color math, the resting translucent hierarchy over every semantic bold backdrop, and the generated agent contract. The Build workflow re-runs the build, runs unit tests, builds docs, checks that every `package.json` `exports` target exists in `dist/` (`scripts/verify-exports.mjs`, so a new export needs no CI edit), and asserts `src/` was not mutated — the build rewrites the generated `src/*.css`, so that check is what catches stale committed CSS. The Browser workflow runs the Playwright tests only when a PR changes `src/dimensions.css`, `src/effects.css`, `src/globals.css`, `src/reset.css`, `src/themes/`, `tests/browser/`, `playwright.config.mjs`, or `package-lock.json`; run `npm run test:browser` locally whenever you touch focus behaviour or the zero and no-shadow tokens. Browser tests require `npx playwright install chromium webkit` locally.
 
 ---
 
@@ -446,7 +446,7 @@ Must be done manually by the package owner once:
 | Workflow | Trigger | Purpose |
 |---|---|---|
 | `build.yml` | PR to main | `npm ci` + build + tests + docs build + verify package exports + verify `src/` not mutated |
-| `browser.yml` | PR to main touching `src/globals.css`, `src/reset.css`, `src/themes/**`, `tests/browser/**`, `playwright.config.mjs`, or `package-lock.json` | Build + Playwright focus tests in Chromium/WebKit |
+| `browser.yml` | PR to main touching `src/dimensions.css`, `src/effects.css`, `src/globals.css`, `src/reset.css`, `src/themes/**`, `tests/browser/**`, `playwright.config.mjs`, or `package-lock.json` | Build + Playwright focus and token-combination tests in Chromium/WebKit |
 | `pr-title.yml` | PR opened/edited | Enforce conventional-commit PR titles (lowercase subject) |
 | `codeql.yml` | Push/PR to main, weekly Sunday | GitHub CodeQL JS/TS security scan |
 | `release-please.yml` | Push to main | Open release PR for visible changelog types; publish via npm OIDC when it merges |

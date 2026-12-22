@@ -7,6 +7,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [10.4.1](https://github.com/zainadeel/tokomo/compare/v10.4.0...v10.4.1) (2026-12-22)
+
+
+### Fixed
+
+* **tokens:** make zero-length and no-shadow tokens combinable ([230c4f5](https://github.com/zainadeel/tokomo/commit/230c4f5bf03166419f17d50b386343319eab8230))
+* **tokens:** make zero-length and no-shadow tokens combinable ([1fa00b9](https://github.com/zainadeel/tokomo/commit/1fa00b9b69e01b33ec04ea49eefae4a74a5500db))
+
 ## [10.4.0](https://github.com/zainadeel/tokomo/compare/v10.3.1...v10.4.0) (2026-12-18)
 
 

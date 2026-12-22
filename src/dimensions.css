@@ -21,7 +21,7 @@
   --dimension-space-400: calc(var(--dimension-space-base) * 4);
   --dimension-space-600: calc(var(--dimension-space-base) * 6);
   --dimension-space-800: calc(var(--dimension-space-base) * 8);
-  --dimension-space-000: 0;
+  --dimension-space-000: 0px;
   --dimension-space-012: calc(var(--dimension-space-base) / 8);
   --dimension-space-025: calc(var(--dimension-space-base) / 4);
   --dimension-space-050: calc(var(--dimension-space-base) / 2);
@@ -52,7 +52,7 @@
   --dimension-radius-300: calc(var(--dimension-radius-base) * 3);
   --dimension-radius-400: calc(var(--dimension-radius-base) * 4);
   --dimension-radius-600: calc(var(--dimension-radius-base) * 6);
-  --dimension-radius-000: 0;
+  --dimension-radius-000: 0px;
   --dimension-radius-012: calc(var(--dimension-radius-base) / 8);
   --dimension-radius-025: calc(var(--dimension-radius-base) / 4);
   --dimension-radius-037: calc(var(--dimension-radius-base) * 3 / 8);
@@ -80,7 +80,7 @@
   --dimension-size-500: calc(var(--dimension-size-base) * 5);
   --dimension-size-600: calc(var(--dimension-size-base) * 6);
   --dimension-size-800: calc(var(--dimension-size-base) * 8);
-  --dimension-size-000: 0;
+  --dimension-size-000: 0px;
   --dimension-size-050: calc(var(--dimension-size-base) / 2);
   --dimension-size-075: calc(var(--dimension-size-base) * 3 / 4);
 
@@ -166,7 +166,7 @@
   --dimension-offset-200: calc(var(--dimension-space-base) * 2);
   --dimension-offset-250: calc(var(--dimension-space-base) * 5 / 2);
   --dimension-offset-base: var(--dimension-space-base);
-  --dimension-offset-000: 0;
+  --dimension-offset-000: 0px;
   --dimension-offset-025: calc(var(--dimension-space-base) / 4);
   --dimension-offset-050: calc(var(--dimension-space-base) / 2);
   --dimension-offset-075: calc(var(--dimension-space-base) * 3 / 4);

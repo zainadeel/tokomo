@@ -103,7 +103,7 @@
     }
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.1",
     "apca-w3": "^0.1.9",
     "chokidar": "^6.0.0",
     "serve": "14.2.8"
